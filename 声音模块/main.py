@@ -6,6 +6,7 @@
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from 核心.异常 import AudioError
 from 核心.格式转换 import convert_audio
@@ -79,9 +80,8 @@ def main():
             result = probe_audio(args.input)
         elif args.command == "unit-fit":
             audio = read_audio(args.input, args.start, args.duration)
-            element, candidates = fit_element(audio, element_id=__import__("pathlib").Path(args.input).stem)
-            if args.model != "auto":
-                element, candidates = fit_element(audio, element_id=__import__("pathlib").Path(args.input).stem, models=(args.model,))
+            models = ("sinusoidal", "sweep", "noise") if args.model == "auto" else (args.model,)
+            element, candidates = fit_element(audio, element_id=Path(args.input).stem, models=models)
             saved = save_element(args.output, element, overwrite=args.overwrite)
             result = {
                 "operation": "unit-fit",
