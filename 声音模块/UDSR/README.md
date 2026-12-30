@@ -82,7 +82,7 @@ UDSR/
 - `合成.py`：正弦、多正弦、线性扫频和固定 seed 滤波噪声渲染。
 - `拟合.py`：正弦、扫频、噪声候选拟合，按原始采样网格 NRMSE 选择。
 - `main.py`：新增 `unit-fit` 与 `unit-render` 命令。
-- `测试/test_unit_sound.py`：覆盖旧 schema 兼容、三类渲染、确定性噪声、拟合与 JSON 往返、非法参数拒绝。
+- `测试/test_unit_sound.py`：覆盖旧 schema 兼容、三类渲染与拟合、确定性噪声、JSON 往返、非法参数拒绝，以及 unit-fit / unit-render CLI。
 
 命令示例（在声音模块目录执行）：
 
@@ -98,9 +98,13 @@ python main.py unit-render output.单位.json rendered.wav --encoding FLOAT
 
 历史个人/第三方音频及由其导出的模型文件未迁入公开仓库。这里的测试均使用合成信号。
 
+### 验证结果
+
+GitHub Actions（Python 3.11）运行 27 项测试，25 项通过、2 项跳过（FFmpeg/ffprobe 可选路径在 runner 中未安装）；测试步骤成功。工作流地址：https://github.com/hctj353056/ling/actions/runs/52731667431
+
 ### 尚未完成
 
-- 运行完整 GitHub Actions 测试并修复失败项。
+- 用实际历史 CC0 单位 JSON 增加兼容性样本测试（待许可文件核验后迁入参数文本）。
 - 迁移历史整首切比雪夫拟合、修复评估、瞬态检测与提取。
 - 实验三 C0/C1 连续性约束尚未执行。
 - 尚无 FSGSound 容器实现。
