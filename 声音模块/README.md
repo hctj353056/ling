@@ -18,6 +18,8 @@
 - `核心/格式转换.py`：显式重采样、有限的声道映射和 WAV/FLAC/OGG/AIFF/MP3/M4A/AAC 转换。
 - `main.py convert`：格式转换命令；`main.py analyze`：基础元数据探测命令。
 - `测试/test_audio_data.py`：数据模型基础测试。
+- `UDSR/单位模型.py`、`UDSR/合成.py`、`UDSR/拟合.py`：unit-sound/0.0.3 参数模型、渲染与候选拟合。
+- `测试/test_unit_sound.py`：单位声音 schema、渲染、拟合与 JSON 往返测试。
 - `历史实验/`：V0.0.3 扩展版算法基线、迁移映射与历史结果边界。
 - `素材/来源与许可.md`：历史素材来源和公开边界记录。
 
