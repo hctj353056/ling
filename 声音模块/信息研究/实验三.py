@@ -172,6 +172,41 @@ def run_synthetic_continuity_experiment(
                 "median_max_abs_value_jump": float(np.median(jumps)) if jumps else None,
             }
 
+        paired = [
+            case for case in family_cases
+            if all(case["modes"][mode]["status"] == "success"
+                   for mode in ("independent", "C0", "C1"))
+        ]
+        relative_comparisons = {}
+        for mode in ("C0", "C1"):
+            deltas = {
+                "relative_rmse": [], "max_abs_value_jump": [],
+                "max_abs_derivative_jump_per_second": [],
+                "fit_seconds": [], "model_bytes": [],
+            }
+            ratios = {
+                "relative_rmse": [], "fit_seconds": [], "model_bytes": [],
+            }
+            for case in paired:
+                baseline = case["modes"]["independent"]
+                candidate = case["modes"][mode]
+                for key in deltas:
+                    deltas[key].append(candidate[key] - baseline[key])
+                for key in ratios:
+                    ratios[key].append(candidate[key] / max(abs(baseline[key]), 1e-15))
+            relative_comparisons[mode] = {
+                "paired_cases": len(paired),
+                "median_deltas": {
+                    key: float(np.median(values)) if values else None
+                    for key, values in deltas.items()
+                },
+                "median_ratios": {
+                    key: float(np.median(values)) if values else None
+                    for key, values in ratios.items()
+                },
+            }
+        by_family[family]["relative_to_independent"] = relative_comparisons
+
     summary = {}
     for mode, values in aggregate.items():
         summary[mode] = {
