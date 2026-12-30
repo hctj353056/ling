@@ -102,9 +102,30 @@ python main.py unit-render output.单位.json rendered.wav --encoding FLOAT
 
 GitHub Actions（Python 3.11）运行 27 项测试，25 项通过、2 项跳过（FFmpeg/ffprobe 可选路径在 runner 中未安装）；测试步骤成功。工作流地址：https://github.com/hctj353056/ling/actions/runs/52731667431
 
+### 实验三：Independent / C0 / C1
+
+切比雪夫分段拟合已支持三种模式：
+
+- Independent：各段独立最小二乘。
+- C0：相邻段连接点函数值相等。
+- C1：函数值与实际时间一阶导数都连续。
+
+C0/C1 使用稀疏 KKT 约束联合求解；新版模型为 `chebyshev-audio/0.0.3`，采用 cell-centered 时间坐标，旧版 0.0.2 保留 endpoint-inclusive 重建兼容。尾段长度不同，C1 约束按各段实际时间长度计算。
+
+CLI 示例：
+
+```bash
+python main.py fit-chebyshev input.wav independent.npz --continuity independent
+python main.py fit-chebyshev input.wav c0.npz --continuity C0
+python main.py fit-chebyshev input.wav c1.npz --continuity C1
+```
+
+约束连续不等于整体拟合误差必然下降；应同时比较误差、边界跳变、参数量和计算成本。
+
 ### 尚未完成
 
 - 用实际历史 CC0 单位 JSON 增加兼容性样本测试（待许可文件核验后迁入参数文本）。
+- 完成实验三系统对照报告与更多规模/数值稳定性测试。
 - 迁移历史整首切比雪夫拟合、修复评估、瞬态检测与提取。
 - 实验三 C0/C1 连续性约束尚未执行。
 - 尚无 FSGSound 容器实现。
