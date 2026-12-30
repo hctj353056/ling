@@ -97,7 +97,8 @@ class SignalResearchTests(unittest.TestCase):
         rate = 8000
         duration = 2.0
         x = np.zeros(int(rate*duration), dtype=np.float64)
-        for onset in np.arange(0.2, 1.8, 0.25):
+        expected_onsets = np.arange(0.2, 1.8, 0.25)
+        for onset in expected_onsets:
             center = int(round(onset*rate))
             width = np.arange(-12, 13)
             pulse = np.exp(-0.5*(width/3.0)**2)
@@ -107,6 +108,12 @@ class SignalResearchTests(unittest.TestCase):
         self.assertGreater(report["frame_rate_hz"], 0)
         self.assertEqual(report["hop_samples"], 256)
         self.assertTrue(all(item["strength"] > 0 for item in report["events"]))
+        detected_times = [item["time_seconds"] for item in report["events"]]
+        matched = sum(
+            any(abs(detected-onset) < 0.1 for detected in detected_times)
+            for onset in expected_onsets
+        )
+        self.assertGreaterEqual(matched, 5)
 
 
 if __name__ == "__main__":
