@@ -129,6 +129,8 @@ def parse_fsg(xml_text: str) -> FSGDescription:
     for element in root:
         if element.tag not in {"素材", "周期"}:
             raise AudioValidationError(f"不支持的节点：<{element.tag}>")
+        if len(element) or (element.text and element.text.strip()):
+            raise AudioValidationError(f"<{element.tag}> 不允许嵌套节点或文本内容")
         allowed = 素材属性 if element.tag == "素材" else 周期属性
         unknown = set(element.attrib) - allowed
         if unknown:
