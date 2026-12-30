@@ -2,6 +2,16 @@
 
 本目录提供跨媒体通用的资源索引与定位能力。它不属于声音模块专属实现，也不负责解码音频、绘制 SVG、解码视频或排版文档。
 
+## 安装依赖
+
+从仓库根目录执行：
+
+```bash
+python -m pip install -r 资源体系/requirements.txt
+```
+
+索引 XML 使用 `defusedxml` 解析器，复用成熟的安全 XML 防护实现；其许可证为 PSF License。依赖范围见 `requirements.txt`。
+
 ## 当前实现
 
 - `load_index(path)`：读取并校验 UTF-8 XML 资源索引 0.1。
