@@ -1,0 +1,11 @@
+# -*- coding: utf-8 -*-
+"""FSGSound 声音时间轴描述语言。"""
+from .描述 import (
+    FSGDescription, FSGItem, TimelineEvent, TimelinePlan,
+    compile_timeline, parse_fsg, parse_time,
+)
+
+__all__ = [
+    "FSGDescription", "FSGItem", "TimelineEvent", "TimelinePlan",
+    "compile_timeline", "parse_fsg", "parse_time",
+]
