@@ -93,6 +93,21 @@ class SignalResearchTests(unittest.TestCase):
             report = json.loads(report_path.read_text(encoding="utf-8"))
             self.assertGreaterEqual(report["candidate_count"], 3)
 
+            clips_dir = Path(directory) / "clips"
+            extract = subprocess.run(
+                [sys.executable, str(project_root/"main.py"), "extract-transients",
+                 str(source), str(clips_dir), "--count", "8", "--before", "0",
+                 "--after", "0.001", "--fit"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(extract.returncode, 0, extract.stderr)
+            index = json.loads((clips_dir/"索引.json").read_text(encoding="utf-8"))
+            self.assertGreaterEqual(index["candidate_count"], 3)
+            first = index["clips"][0]
+            self.assertTrue((clips_dir/first["wav_file"]).is_file())
+            # 极短切片无法满足拟合窗口要求，但 WAV 仍应保留并记录拟合错误。
+            self.assertIn("fit_error", first)
+
     def test_transient_detector_finds_synthetic_pulse_train(self):
         rate = 8000
         duration = 2.0
