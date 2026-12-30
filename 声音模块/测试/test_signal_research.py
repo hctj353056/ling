@@ -280,12 +280,18 @@ class SignalResearchTests(unittest.TestCase):
         report = run_synthetic_continuity_experiment()
         self.assertEqual(report["case_count"], 54)
         self.assertEqual(report["failure_count"], 0)
+        self.assertIn("python", report["software"])
+        self.assertIn("numpy", report["software"])
+        self.assertIn("scipy", report["software"])
         for mode in ("independent", "C0", "C1"):
             self.assertEqual(report["summary_by_mode"][mode]["successful_cases"], 54)
         pulse_c1 = report["summary_by_signal_family"]["pulse_train"]["relative_to_independent"]["C1"]
         self.assertEqual(pulse_c1["paired_cases"], 9)
         self.assertIn("relative_rmse", pulse_c1["median_deltas"])
         self.assertIn("fit_seconds", pulse_c1["median_ratios"])
+        print("EXPERIMENT3_SOFTWARE=" + json.dumps(
+            report["software"], ensure_ascii=False, sort_keys=True
+        ))
         print("EXPERIMENT3_FULL_SUMMARY=" + json.dumps(
             report["summary_by_mode"], ensure_ascii=False, sort_keys=True
         ))
