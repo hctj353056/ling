@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<资源索引 版本="0.1">
+  <资源 编号="1" 类型="audio" 名称="背景音" 媒体类型="audio/wav" 地址="本地:音效/背景音.wav"/>
+  <资源 编号="2" 类型="audio" 名称="短促嘟声" 媒体类型="audio/wav" 地址="本地:音效/嘟声.wav"/>
+  <资源 编号="10" 类型="image" 名称="标题图形" 媒体类型="image/svg+xml" 地址="本地:图片/标题.svg"/>
+  <资源 编号="20" 类型="video" 名称="演示片段" 媒体类型="video/mp4" 地址="网页:https://example.com/media/demo.mp4"/>
+</资源索引>
