@@ -299,6 +299,29 @@ class SignalResearchTests(unittest.TestCase):
             report["summary_by_signal_family"], ensure_ascii=False, sort_keys=True
         ))
 
+    def test_second_16khz_continuity_scan(self):
+        report = run_synthetic_continuity_experiment(
+            sample_rate=16000,
+            duration=0.5,
+            segment_seconds=(0.002, 0.005, 0.01),
+            degrees=(5, 9, 13),
+            seed=3030,
+        )
+        self.assertEqual(report["case_count"], 54)
+        self.assertEqual(report["failure_count"], 0)
+        self.assertEqual(report["sample_rate_hz"], 16000)
+        for mode in ("independent", "C0", "C1"):
+            self.assertEqual(report["summary_by_mode"][mode]["successful_cases"], 54)
+        print("EXPERIMENT3_16K_SOFTWARE=" + json.dumps(
+            report["software"], ensure_ascii=False, sort_keys=True
+        ))
+        print("EXPERIMENT3_16K_SUMMARY=" + json.dumps(
+            report["summary_by_mode"], ensure_ascii=False, sort_keys=True
+        ))
+        print("EXPERIMENT3_16K_BY_FAMILY=" + json.dumps(
+            report["summary_by_signal_family"], ensure_ascii=False, sort_keys=True
+        ))
+
     def test_multi_signal_experiment_cli(self):
         project_root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as directory:
