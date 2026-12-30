@@ -8,7 +8,7 @@ import numpy as np
 
 from UDSR.单位模型 import SoundElement, load_element, save_element
 from UDSR.合成 import render_element
-from UDSR.拟合 import fit_element
+from UDSR.拟合 import fit_element, fit_noise, fit_sweep
 
 
 def envelope():
@@ -89,6 +89,28 @@ class UnitSoundTests(unittest.TestCase):
             self.assertEqual(loaded.schema_version, "unit-sound/0.0.3")
             with self.assertRaises(FileExistsError):
                 save_element(path, element)
+
+    def test_sweep_fitter_returns_valid_model(self):
+        rate = 8000
+        duration = 0.5
+        t = np.arange(int(rate * duration), dtype=np.float64) / rate
+        phase = 2 * np.pi * (300 * t + 0.5 * (1400 - 300) / duration * t * t)
+        samples = 0.5 * np.cos(phase)
+        element = fit_sweep(samples, rate, "synthetic-sweep")
+        self.assertEqual(element.model_type, "sweep")
+        rebuilt = render_element(element)
+        self.assertEqual(rebuilt.frames, len(samples))
+        self.assertTrue(np.isfinite(element.metrics["nrmse"]))
+
+    def test_noise_fitter_returns_valid_model(self):
+        rate = 16000
+        rng = np.random.default_rng(2026)
+        samples = rng.normal(0, 0.2, 4096)
+        element = fit_noise(samples, rate, "synthetic-noise", seed=2026)
+        self.assertEqual(element.model_type, "noise")
+        first = render_element(element).samples
+        second = render_element(element).samples
+        np.testing.assert_array_equal(first, second)
 
     def test_invalid_frequency_and_envelope_are_rejected(self):
         base = {
