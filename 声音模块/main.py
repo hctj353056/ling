@@ -11,6 +11,13 @@ from pathlib import Path
 from 核心.异常 import AudioError
 from 核心.格式转换 import convert_audio
 from 核心.读写 import probe_audio, read_audio, write_audio
+from 核心.数据模型 import AudioData
+from 核心.序列化 import save_json
+from 信息研究.切比雪夫 import (
+    error_metrics, fit_piecewise_chebyshev, save_chebyshev_model,
+)
+from 信息研究.修复 import propose_isolated_repairs
+from 信息研究.瞬态 import detect_transients
 from UDSR.单位模型 import load_element, save_element
 from UDSR.拟合 import fit_element
 from UDSR.合成 import render_element
@@ -24,6 +31,8 @@ COMMANDS = {
     "reconstruct": "从声音表示重建音频（尚未实现）",
     "unit-fit": "将单声道音频拟合为单位声音参数 JSON（已实现）",
     "unit-render": "将单位声音参数 JSON 渲染为 WAV（已实现）",
+    "fit-chebyshev": "执行分段切比雪夫拟合并保存参数模型（已实现）",
+    "detect-transients": "检测强瞬态候选并保存分析报告（已实现）",
 }
 
 
@@ -55,6 +64,17 @@ def build_parser():
             sub.add_argument("--pitch", type=float, default=0.0, help="音高变化（半音）")
             sub.add_argument("--encoding", default="FLOAT", help="WAV 编码，默认 FLOAT；也可指定 PCM_16/PCM_24 等")
             sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有 WAV")
+        elif name == "fit-chebyshev":
+            sub.add_argument("--segment-seconds", type=float, default=0.001, help="分段时长（秒）")
+            sub.add_argument("--degree", type=int, default=11, help="切比雪夫多项式阶数")
+            sub.add_argument("--repair-candidates", action="store_true", help="提出孤立异常点修复候选，并仅在对原音频误差下降时采用")
+            sub.add_argument("--repair-threshold", type=float, default=8.0)
+            sub.add_argument("--max-repair-fraction", type=float, default=0.00005)
+            sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有模型")
+        elif name == "detect-transients":
+            sub.add_argument("--count", type=int, default=16, help="返回最强候选数量")
+            sub.add_argument("--min-spacing", type=float, default=0.12, help="候选最小间隔（秒）")
+            sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有 JSON")
     return parser
 
 
@@ -108,6 +128,65 @@ def main():
                 "schema_version": element.schema_version,
                 "information_boundary": "输出是参数模型的渲染结果，不等同原始输入音频。",
             }
+        elif args.command == "fit-chebyshev":
+            audio = read_audio(args.input)
+            rebuilt, model, baseline_metrics = fit_piecewise_chebyshev(
+                audio, args.segment_seconds, args.degree
+            )
+            selected_metrics = baseline_metrics
+            repair_report = None
+            if args.repair_candidates:
+                cleaned, repair = propose_isolated_repairs(
+                    audio.samples[:, 0], rebuilt.samples[:, 0],
+                    threshold=args.repair_threshold,
+                    max_fraction=args.max_repair_fraction,
+                )
+                repair_report = {
+                    key: value.tolist() if hasattr(value, "tolist") else value
+                    for key, value in repair.items()
+                }
+                if repair["repair_count"]:
+                    cleaned_audio = AudioData(
+                        cleaned, audio.sample_rate_hz, sample_format="float64",
+                        encoding="FLOAT", source_format=audio.source_format,
+                        metadata=dict(audio.metadata),
+                    )
+                    corrected, corrected_model, _ = fit_piecewise_chebyshev(
+                        cleaned_audio, args.segment_seconds, args.degree
+                    )
+                    corrected_metrics = error_metrics(
+                        audio.samples[:, 0], corrected.samples[:, 0]
+                    )
+                    repair_report["refit_metrics_against_original"] = corrected_metrics
+                    if corrected_metrics["relative_rmse"] < baseline_metrics["relative_rmse"]:
+                        rebuilt, model, selected_metrics = corrected, corrected_model, corrected_metrics
+                        repair_report["adopted"] = True
+                    else:
+                        repair_report["adopted"] = False
+                else:
+                    repair_report["adopted"] = False
+            saved = save_chebyshev_model(
+                args.output, model,
+                source={"input": Path(args.input).name, "sample_rate_hz": audio.sample_rate_hz,
+                        "channels": audio.channels, "fit_input": "repaired" if repair_report and repair_report.get("adopted") else "original"},
+                overwrite=args.overwrite,
+            )
+            result = {
+                "operation": "fit-chebyshev", "input": args.input, "output": saved,
+                "segments": len(model["segment_lengths"]),
+                "coefficient_count": len(model["coefficients"]),
+                "metrics_against_original": selected_metrics,
+                "repair": repair_report,
+                "information_boundary": "分段参数模型是近似表示，不包含逐样本残差。",
+            }
+        elif args.command == "detect-transients":
+            audio = read_audio(args.input)
+            report = detect_transients(
+                audio, count=args.count, min_spacing_seconds=args.min_spacing
+            )
+            saved = save_json(args.output, report, overwrite=args.overwrite)
+            result = {"operation": "detect-transients", "input": args.input,
+                      "output": saved, "report": report}
         else:
             parser.error(
                 f"命令 '{args.command}' 尚未实现。请查看 工程计划.md 的阶段进度。"
