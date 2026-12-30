@@ -1,0 +1,65 @@
+# 信息研究模块
+
+本目录保存与具体声学语义无关的信号分析算法。算法 API 接受统一 AudioData，不自行猜测声道映射，不覆盖输入文件。
+
+## 当前模块
+
+### 切比雪夫分段拟合
+
+文件：`切比雪夫.py`
+
+- API：`fit_piecewise_chebyshev(audio, segment_seconds=0.001, degree=11)`
+- API：`reconstruct_piecewise_chebyshev(model)`
+- 模型版本：`chebyshev-audio/0.0.2`
+- 输出：分段系数、样本边界、系数边界、各段实际长度和阶数。
+- 存取：`save_chebyshev_model` / `load_chebyshev_model`，NPZ 使用 `allow_pickle=False`。
+- 指标：RMSE、relative RMSE、最大绝对误差、SNR、源 RMS、残差 RMS。
+
+模型是分段参数近似，不保存逐样本残差。末段可能短于标准分段，使用其实际样本数和实际阶数。
+
+### 孤立异常点候选修复
+
+文件：`修复.py`
+
+- API：`propose_isolated_repairs(original, baseline_reconstruction, threshold=8.0, max_fraction=0.00005)`
+- 通过残差局部中位数/MAD 检测候选。
+- 连续候选群不按孤立点处理。
+- 只对孤立候选使用前后各两个点的三次拉格朗日插值。
+- 返回清理候选数组与索引、原值、替换值、分数等审计记录。
+
+此函数不决定是否采用。工作流必须对清理候选重新拟合，并比较“新模型对原始输入”的误差，只有误差下降才采用；不得把修复候选自动写回原始音频。
+
+### 瞬态候选检测
+
+文件：`瞬态.py`
+
+- API：`detect_transients(audio, count=16, min_spacing_seconds=0.12)`
+- 流程：STFT → 正谱通量 → 局部中位数/MAD → 峰值检测。
+- 帧移严格按 `nperseg - noverlap` 计算，帧率为采样率除以实际帧移。
+- 周期候选通过峰值序列自相关估计。
+
+检测结果只代表算法提出的强瞬态候选，不等于已识别鼓点、撞击或真实节拍。候选必须试听/人工复核。
+
+## CLI
+
+在声音模块目录执行：
+
+```bash
+python main.py fit-chebyshev input.wav model.npz --segment-seconds 0.001 --degree 11
+python main.py fit-chebyshev input.wav model.npz --repair-candidates
+python main.py detect-transients input.wav transients.json --count 16
+```
+
+`fit-chebyshev` 当前只接受单声道。多声道必须先显式转换。输出模型与 JSON 报告不会覆盖已有文件，除非指定 `--overwrite`。
+
+## 测试
+
+`测试/test_signal_research.py` 使用合成信号覆盖：
+
+- 切比雪夫模型拟合、保存、回读和重建；
+- 模型分段索引损坏检测；
+- 孤立异常点的候选提出与原输入不变性；
+- 人工脉冲列瞬态检测；
+- CLI 的模型拟合与瞬态报告生成。
+
+不需要真实录音作为测试依赖。
