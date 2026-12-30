@@ -256,6 +256,11 @@ def fit_piecewise_chebyshev(
         "exact_equivalence": False,
     }
     jumps = continuity_errors(model)
+    reconstruction_started = time.perf_counter()
+    reconstructed_check = reconstruct_piecewise_chebyshev(model)
+    reconstruction_seconds = time.perf_counter() - reconstruction_started
+    if not np.allclose(reconstructed_check, rebuilt, rtol=1e-10, atol=1e-10):
+        raise AudioIntegrityError("模型回读重建与拟合输出不一致")
     metrics = {
         **error_metrics(x, rebuilt),
         "continuity": continuity,
@@ -265,6 +270,7 @@ def fit_piecewise_chebyshev(
         "constraint_count": constraint_count,
         "effective_parameter_count": len(coefficients) - constraint_count,
         "fit_seconds": model["fit_seconds"],
+        "reconstruction_seconds": reconstruction_seconds,
     }
     result = AudioData(
         rebuilt, rate, sample_format="float64", encoding="FLOAT",
