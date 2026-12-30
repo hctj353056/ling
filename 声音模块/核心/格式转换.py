@@ -152,8 +152,18 @@ def convert_audio(
         )
         writer = "FFmpeg"
     else:
+        selected_encoding = encoding
+        if selected_encoding is None:
+            # 若输入样本编码可被目标容器原样承载，则优先保留位深/浮点类型。
+            candidate = str(audio.encoding).upper()
+            container = {
+                ".wav": "WAV", ".flac": "FLAC", ".ogg": "OGG",
+                ".aiff": "AIFF", ".aif": "AIFF",
+            }.get(output_suffix)
+            if container and sf.check_format(container, candidate):
+                selected_encoding = candidate
         output_info = write_audio(
-            output, converted, encoding=encoding, overwrite=overwrite
+            output, converted, encoding=selected_encoding, overwrite=overwrite
         )
         writer = "soundfile/libsndfile"
 
