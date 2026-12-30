@@ -18,7 +18,7 @@ from 信息研究.切比雪夫 import (
 from 信息研究.修复 import propose_isolated_repairs
 from 信息研究.瞬态 import detect_transients
 from 信息研究.提取 import extract_transient_clips
-from 信息研究.实验三 import generate_synthetic_signal
+from 信息研究.实验三 import generate_synthetic_signal, run_synthetic_continuity_experiment
 
 
 class SignalResearchTests(unittest.TestCase):
@@ -275,6 +275,19 @@ class SignalResearchTests(unittest.TestCase):
             self.assertEqual(len(samples), 800)
             self.assertTrue(np.isfinite(samples).all())
             self.assertTrue(info)
+
+    def test_full_default_multi_signal_experiment(self):
+        report = run_synthetic_continuity_experiment()
+        self.assertEqual(report["case_count"], 54)
+        self.assertEqual(report["failure_count"], 0)
+        for mode in ("independent", "C0", "C1"):
+            self.assertEqual(report["summary_by_mode"][mode]["successful_cases"], 54)
+        print("EXPERIMENT3_FULL_SUMMARY=" + json.dumps(
+            report["summary_by_mode"], ensure_ascii=False, sort_keys=True
+        ))
+        print("EXPERIMENT3_BY_FAMILY=" + json.dumps(
+            report["summary_by_signal_family"], ensure_ascii=False, sort_keys=True
+        ))
 
     def test_multi_signal_experiment_cli(self):
         project_root = Path(__file__).resolve().parents[1]
