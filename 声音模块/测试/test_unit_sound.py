@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import numpy as np
+import soundfile as sf
 
 from UDSR.单位模型 import SoundElement, load_element, save_element
 from UDSR.合成 import render_element
@@ -111,6 +114,32 @@ class UnitSoundTests(unittest.TestCase):
         first = render_element(element).samples
         second = render_element(element).samples
         np.testing.assert_array_equal(first, second)
+
+    def test_unit_fit_and_render_cli(self):
+        rate = 8000
+        t = np.arange(rate, dtype=np.float64) / rate
+        samples = 0.35 * np.cos(2 * np.pi * 440 * t)
+        project_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.wav"
+            model = Path(directory) / "tone.单位.json"
+            output = Path(directory) / "rendered.wav"
+            sf.write(source, samples, rate, subtype="PCM_16")
+            fit = subprocess.run(
+                [sys.executable, str(project_root / "main.py"), "unit-fit",
+                 str(source), str(model), "--model", "sinusoidal"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(fit.returncode, 0, fit.stderr)
+            self.assertTrue(model.is_file())
+            render = subprocess.run(
+                [sys.executable, str(project_root / "main.py"), "unit-render",
+                 str(model), str(output), "--encoding", "FLOAT"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(render.returncode, 0, render.stderr)
+            self.assertTrue(output.is_file())
+            self.assertEqual(sf.info(output).samplerate, rate)
 
     def test_invalid_frequency_and_envelope_are_rejected(self):
         base = {
