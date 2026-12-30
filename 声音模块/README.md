@@ -52,12 +52,13 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`detect-transients`、`extract-transients`。GitHub Actions 当前 33 项测试中 31 项通过、2 项跳过。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`detect-transients`、`extract-transients`。GitHub Actions 当前 33 项测试中 31 项通过、2 项跳过。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
 
 研究命令示例（在声音模块目录执行）：
 
 ```bash
-python main.py fit-chebyshev input.wav model.npz --segment-seconds 0.001 --degree 11
+python main.py fit-chebyshev input.wav model.npz --segment-seconds 0.001 --degree 11 --continuity C1
+python main.py compare-chebyshev input.wav comparison/ --segment-seconds 0.001 --degree 11
 python main.py fit-chebyshev input.wav model.npz --repair-candidates
 python main.py detect-transients input.wav transients.json --count 16
 python main.py extract-transients input.wav clips/ --count 16 --before 0.03 --after 0.4 --fit
