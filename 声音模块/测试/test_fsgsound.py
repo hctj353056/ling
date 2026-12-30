@@ -1,0 +1,107 @@
+# -*- coding: utf-8 -*-
+import unittest
+from decimal import Decimal
+
+import numpy as np
+
+from 核心.数据模型 import AudioData
+from 核心.异常 import AudioValidationError
+from FSGSound.描述 import compile_timeline, parse_fsg, parse_time
+
+
+class FSGSoundTests(unittest.TestCase):
+    def test_time_units_and_zero_shorthand(self):
+        self.assertEqual(parse_time("2s"), Decimal("2"))
+        self.assertEqual(parse_time("500ms"), Decimal("0.5"))
+        self.assertEqual(parse_time("0"), Decimal("0"))
+        self.assertEqual(parse_time("0.0"), Decimal("0"))
+        for value in ("2", "-1s", "nan", "3min", ""):
+            with self.subTest(value=value), self.assertRaises(AudioValidationError):
+                parse_time(value)
+
+    def test_single_asset_uses_declared_duration_and_trim_range(self):
+        xml = '''
+        <fsg 素材="素材库/" 时长="18s">
+          <素材 素材号="4" 声明="3s" 取样开始="0" 取样结束="2s"
+                开始="3s" 响度="1"/>
+        </fsg>
+        '''
+        audio = AudioData(np.zeros((30, 1), dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {4: audio})
+        self.assertEqual(len(plan.events), 1)
+        event = plan.events[0]
+        self.assertEqual(event.source_start_frame, 0)
+        self.assertEqual(event.source_end_frame, 20)
+        self.assertEqual(event.start, Decimal("3"))
+        self.assertEqual(event.end, Decimal("5"))
+        self.assertFalse(event.truncated)
+        self.assertEqual(plan.silence_intervals, ((Decimal("0"), Decimal("3")), (Decimal("5"), Decimal("18"))))
+
+    def test_unspecified_trim_and_start_default_to_full_asset_at_zero(self):
+        xml = '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="2s"/></fsg>'
+        audio = AudioData(np.zeros((20, 1), dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {1: audio})
+        event = plan.events[0]
+        self.assertEqual(event.source_start_frame, 0)
+        self.assertEqual(event.source_end_frame, 20)
+        self.assertEqual(event.start, Decimal("0"))
+        self.assertEqual(plan.silence_intervals, ((Decimal("2"), Decimal("5")),))
+
+    def test_period_after_playback_end_then_interval(self):
+        xml = '''
+        <fsg 素材="." 时长="20s">
+          <周期 素材号="2" 声明="2s" 取样开始="0" 取样结束="2s"
+                开始="1s" 结束="10s" 间隔="3s" 模式="播放结束后"/>
+        </fsg>
+        '''
+        audio = AudioData(np.zeros((20, 1), dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {2: audio})
+        self.assertEqual([event.start for event in plan.events],
+                         [Decimal("1"), Decimal("6")])
+        self.assertEqual([event.end for event in plan.events],
+                         [Decimal("3"), Decimal("8")])
+
+    def test_period_fixed_start_interval_can_overlap_and_cut_at_total_duration(self):
+        xml = '''
+        <fsg 素材="." 时长="7s">
+          <周期 素材号="3" 声明="3s" 取样开始="0" 取样结束="3s"
+                开始="1s" 结束="9s" 间隔="1s" 模式="固定播放间隔"/>
+        </fsg>
+        '''
+        audio = AudioData(np.zeros((30, 1), dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {3: audio})
+        self.assertEqual([event.start for event in plan.events],
+                         [Decimal("1"), Decimal("2"), Decimal("3"), Decimal("4"), Decimal("5"), Decimal("6")])
+        self.assertTrue(plan.events[-1].truncated)
+        self.assertEqual(plan.events[-1].end, Decimal("7"))
+        self.assertEqual(plan.events[-1].audible_duration, Decimal("1"))
+
+    def test_declared_duration_must_match_actual_within_one_sample(self):
+        xml = '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s"/></fsg>'
+        audio = AudioData(np.zeros((29, 1), dtype=np.float32), 10)
+        with self.assertRaises(AudioValidationError):
+            compile_timeline(parse_fsg(xml), {1: audio})
+
+    def test_invalid_trim_range_and_cycle_mode_are_rejected(self):
+        invalid = [
+            '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s" 取样开始="2s" 取样结束="1s"/></fsg>',
+            '<fsg 素材="." 时长="5s"><周期 素材号="1" 声明="3s" 开始="0" 结束="4s" 间隔="1s" 模式="循环"/></fsg>',
+        ]
+        for xml in invalid:
+            with self.subTest(xml=xml), self.assertRaises(AudioValidationError):
+                parse_fsg(xml)
+
+    def test_period_event_count_is_bounded(self):
+        xml = '''
+        <fsg 素材="." 时长="1000000s">
+          <周期 素材号="1" 声明="1s" 开始="0" 结束="1000000s"
+                间隔="0.001s" 模式="固定播放间隔"/>
+        </fsg>
+        '''
+        audio = AudioData(np.zeros((10, 1), dtype=np.float32), 10)
+        with self.assertRaises(AudioValidationError):
+            compile_timeline(parse_fsg(xml), {1: audio})
+
+
+if __name__ == "__main__":
+    unittest.main()
