@@ -33,6 +33,7 @@ COMMANDS = {
     "unit-fit": "将单声道音频拟合为单位声音参数 JSON（已实现）",
     "unit-render": "将单位声音参数 JSON 渲染为 WAV（已实现）",
     "fit-chebyshev": "执行分段切比雪夫拟合并保存参数模型（已实现）",
+    "compare-chebyshev": "在同一输入上比较 Independent/C0/C1 并生成报告（已实现）",
     "detect-transients": "检测强瞬态候选并保存分析报告（已实现）",
     "extract-transients": "截取瞬态候选片段并生成索引（已实现）",
 }
@@ -74,6 +75,10 @@ def build_parser():
             sub.add_argument("--repair-threshold", type=float, default=8.0)
             sub.add_argument("--max-repair-fraction", type=float, default=0.00005)
             sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有模型")
+        elif name == "compare-chebyshev":
+            sub.add_argument("--segment-seconds", type=float, default=0.001)
+            sub.add_argument("--degree", type=int, default=11)
+            sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有比较目录中的同名文件")
         elif name == "detect-transients":
             sub.add_argument("--count", type=int, default=16, help="返回最强候选数量")
             sub.add_argument("--min-spacing", type=float, default=0.12, help="候选最小间隔（秒）")
@@ -194,6 +199,54 @@ def main():
                 "repair": repair_report,
                 "information_boundary": "分段参数模型是近似表示，不包含逐样本残差。",
             }
+        elif args.command == "compare-chebyshev":
+            audio = read_audio(args.input)
+            output_dir = Path(args.output)
+            if output_dir.exists() and any(output_dir.iterdir()) and not args.overwrite:
+                raise FileExistsError(f"比较目录已有内容：{output_dir}；如需覆盖请添加 --overwrite")
+            output_dir.mkdir(parents=True, exist_ok=True)
+            comparisons = {}
+            for mode in ("independent", "C0", "C1"):
+                try:
+                    _, model, metrics = fit_piecewise_chebyshev(
+                        audio, args.segment_seconds, args.degree, continuity=mode
+                    )
+                    model_path = output_dir / f"{mode}.npz"
+                    saved = save_chebyshev_model(
+                        model_path, model,
+                        source={"input": Path(args.input).name, "comparison_mode": mode},
+                        overwrite=args.overwrite,
+                    )
+                    comparisons[mode] = {
+                        "status": "success",
+                        "model_file": model_path.name,
+                        "model_bytes": saved["bytes"],
+                        "metrics": metrics,
+                        "segments": len(model["segment_lengths"]),
+                        "coefficient_count": model["coefficient_count"],
+                        "constraint_count": model["constraint_count"],
+                        "effective_parameter_count": model["effective_parameter_count"],
+                    }
+                except Exception as exc:
+                    comparisons[mode] = {
+                        "status": "failed",
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+            report = {
+                "input": Path(args.input).name,
+                "sample_rate_hz": audio.sample_rate_hz,
+                "sample_count": audio.frames,
+                "duration_seconds": audio.duration_seconds,
+                "segment_seconds": args.segment_seconds,
+                "requested_degree": args.degree,
+                "comparison_rule": "same decoded input, sample rate, segmentation, degree and error metric",
+                "modes": comparisons,
+                "interpretation_boundary": "C0/C1 reduce boundary jumps by constraints, but do not guarantee lower global error or better perceived quality.",
+            }
+            report_path = output_dir / "比较报告.json"
+            saved_report = save_json(report_path, report, overwrite=args.overwrite)
+            result = {"operation": "compare-chebyshev", "output_dir": str(output_dir),
+                      "report": saved_report, "comparisons": comparisons}
         elif args.command == "detect-transients":
             audio = read_audio(args.input)
             report = detect_transients(
