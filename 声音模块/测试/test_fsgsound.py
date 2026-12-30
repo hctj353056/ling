@@ -94,6 +94,7 @@ class FSGSoundTests(unittest.TestCase):
             '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s" 取样开始="2s" 取样结束="1s"/></fsg>',
             '<fsg 素材="." 时长="5s"><周期 素材号="1" 声明="3s" 开始="0" 结束="4s" 间隔="1s" 模式="循环"/></fsg>',
             '<fsg 素材="." 时长="5s"><周期 素材号="1" 声明="3s" 结束="4s" 间隔="1s" 模式="播放结束后"/></fsg>',
+            '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s"><嵌套/></素材></fsg>',
         ]
         for xml in invalid:
             with self.subTest(xml=xml), self.assertRaises(AudioValidationError):
