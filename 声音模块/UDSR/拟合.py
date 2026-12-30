@@ -12,8 +12,8 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.signal import find_peaks, stft
 
-from ..核心.异常 import AudioValidationError
-from ..核心.数据模型 import AudioData
+from 核心.异常 import AudioValidationError
+from 核心.数据模型 import AudioData
 from .单位模型 import SoundElement
 from .合成 import render_element
 
