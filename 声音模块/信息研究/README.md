@@ -8,12 +8,13 @@
 
 文件：`切比雪夫.py`
 
-- API：`fit_piecewise_chebyshev(audio, segment_seconds=0.001, degree=11)`
+- API：`fit_piecewise_chebyshev(audio, segment_seconds=0.001, degree=11, continuity="independent")`；`continuity` 可选 `independent`、`C0`、`C1`。
+- `C0` 约束相邻段端点函数值相等；`C1` 进一步约束实际时间一阶导数相等，采用稀疏 KKT 联合求解。
 - API：`reconstruct_piecewise_chebyshev(model)`
-- 模型版本：`chebyshev-audio/0.0.2`
+- 新模型版本：`chebyshev-audio/0.0.3`，采用 cell-centered 坐标；旧版 `0.0.2` 继续按 endpoint-inclusive 坐标重建。
 - 输出：分段系数、样本边界、系数边界、各段实际长度和阶数。
 - 存取：`save_chebyshev_model` / `load_chebyshev_model`，NPZ 使用 `allow_pickle=False`。
-- 指标：RMSE、relative RMSE、最大绝对误差、SNR、源 RMS、残差 RMS。
+- 指标：RMSE、relative RMSE、最大绝对误差、SNR、源 RMS、残差 RMS、边界函数值/导数跳变、系数数、约束数、有效参数数、拟合/重建耗时。
 
 模型是分段参数近似，不保存逐样本残差。末段可能短于标准分段，使用其实际样本数和实际阶数。
 
@@ -57,6 +58,8 @@
 
 ```bash
 python main.py fit-chebyshev input.wav model.npz --segment-seconds 0.001 --degree 11
+python main.py fit-chebyshev input.wav model-c0.npz --continuity C0
+python main.py fit-chebyshev input.wav model-c1.npz --continuity C1
 python main.py fit-chebyshev input.wav model.npz --repair-candidates
 python main.py detect-transients input.wav transients.json --count 16
 python main.py extract-transients input.wav clips/ --count 16 --before 0.03 --after 0.4 --fit
