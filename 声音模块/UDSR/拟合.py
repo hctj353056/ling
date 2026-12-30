@@ -242,5 +242,8 @@ def fit_element(audio: AudioData | np.ndarray, sample_rate: int | None = None,
         "selected_model": selected,
         "metric": "minimum_nrmse_on_original_sample_grid",
     }
-    result.metrics["candidates"] = candidates
+    # 只嵌入候选指标快照，避免选中模型的 metrics 反向引用自身形成循环。
+    result.metrics["candidates"] = {
+        name: dict(metrics) for name, metrics in candidates.items()
+    }
     return result, candidates
