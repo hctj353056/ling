@@ -24,6 +24,7 @@
 - `信息研究/瞬态.py`：STFT 正谱通量瞬态候选与周期估计。
 - `核心/序列化.py`：UTF-8 原子 JSON 写入。
 - `测试/test_unit_sound.py`：单位声音 schema、三类渲染/拟合、CLI 与 JSON 往返测试。
+- `测试/test_signal_research.py`：切比雪夫模型往返、损坏模型检测、孤立点修复候选、瞬态检测与研究 CLI 测试。
 - `历史实验/`：V0.0.3 扩展版算法基线、迁移映射与历史结果边界。
 - `素材/来源与许可.md`：历史素材来源和公开边界记录。
 
@@ -48,4 +49,14 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-根目录 main.py 已接通 `convert` 与基础 `analyze`；`encode`、`decode`、`fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`detect-transients`。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+
+研究命令示例（在声音模块目录执行）：
+
+```bash
+python main.py fit-chebyshev input.wav model.npz --segment-seconds 0.001 --degree 11
+python main.py fit-chebyshev input.wav model.npz --repair-candidates
+python main.py detect-transients input.wav transients.json --count 16
+```
+
+`--repair-candidates` 只对孤立异常点提出候选；重新拟合后只有当对原始输入的误差确实下降才采用。瞬态输出仍是候选事件，不是鼓点/节拍分类。
