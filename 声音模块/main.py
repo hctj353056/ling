@@ -69,6 +69,7 @@ def build_parser():
         elif name == "fit-chebyshev":
             sub.add_argument("--segment-seconds", type=float, default=0.001, help="分段时长（秒）")
             sub.add_argument("--degree", type=int, default=11, help="切比雪夫多项式阶数")
+            sub.add_argument("--continuity", choices=["independent", "C0", "C1"], default="independent", help="分段连续性约束模式")
             sub.add_argument("--repair-candidates", action="store_true", help="提出孤立异常点修复候选，并仅在对原音频误差下降时采用")
             sub.add_argument("--repair-threshold", type=float, default=8.0)
             sub.add_argument("--max-repair-fraction", type=float, default=0.00005)
@@ -142,7 +143,7 @@ def main():
         elif args.command == "fit-chebyshev":
             audio = read_audio(args.input)
             rebuilt, model, baseline_metrics = fit_piecewise_chebyshev(
-                audio, args.segment_seconds, args.degree
+                audio, args.segment_seconds, args.degree, continuity=args.continuity
             )
             selected_metrics = baseline_metrics
             repair_report = None
@@ -163,7 +164,7 @@ def main():
                         metadata=dict(audio.metadata),
                     )
                     corrected, corrected_model, _ = fit_piecewise_chebyshev(
-                        cleaned_audio, args.segment_seconds, args.degree
+                        cleaned_audio, args.segment_seconds, args.degree, continuity=args.continuity
                     )
                     corrected_metrics = error_metrics(
                         audio.samples[:, 0], corrected.samples[:, 0]
@@ -185,7 +186,10 @@ def main():
             result = {
                 "operation": "fit-chebyshev", "input": args.input, "output": saved,
                 "segments": len(model["segment_lengths"]),
+                "continuity": model["continuity"],
                 "coefficient_count": len(model["coefficients"]),
+                "constraint_count": model["constraint_count"],
+                "effective_parameter_count": model["effective_parameter_count"],
                 "metrics_against_original": selected_metrics,
                 "repair": repair_report,
                 "information_boundary": "分段参数模型是近似表示，不包含逐样本残差。",
