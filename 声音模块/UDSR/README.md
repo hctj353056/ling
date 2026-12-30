@@ -74,6 +74,33 @@ UDSR/
 └── results/         # 重建音频、参数、误差报告等实验产物
 ```
 
-## 状态说明
+## 当前实现状态（2026-12-30）
 
-本次仓库整理先建立研究说明与目录入口。此前会话中的实验文件尚未通过本次操作迁入 GitHub；不要将本说明误认为文件已经上传或实验三已经执行。
+已迁入 unit-sound/0.0.3 参数模型基础能力：
+
+- `单位模型.py`：兼容读取 0.0.2/0.0.3，统一写出 0.0.3；校验模型类型、包络和频率边界；支持原子 JSON 写入。
+- `合成.py`：正弦、多正弦、线性扫频和固定 seed 滤波噪声渲染。
+- `拟合.py`：正弦、扫频、噪声候选拟合，按原始采样网格 NRMSE 选择。
+- `main.py`：新增 `unit-fit` 与 `unit-render` 命令。
+- `测试/test_unit_sound.py`：覆盖旧 schema 兼容、三类渲染、确定性噪声、拟合与 JSON 往返、非法参数拒绝。
+
+命令示例（在声音模块目录执行）：
+
+```bash
+python main.py unit-fit input.wav output.单位.json --model auto
+python main.py unit-fit input.wav output.单位.json --model sinusoidal
+python main.py unit-render output.单位.json rendered.wav --encoding FLOAT
+```
+
+当前拟合只接受单声道。多声道输入须先通过显式声道转换处理；程序不会暗中下混。默认渲染输出 FLOAT WAV，避免未经用户选择而量化或限幅；如需 PCM，显式指定 `--encoding PCM_16` 或 `PCM_24`，并确保样本范围满足 PCM 写入约束。
+
+**重要边界：**该参数模型是有损近似，不保存逐样本残差；成功渲染不代表精确重建。历史拟合质量差异很大，必须检查输出指标，不能只凭模型类型判断效果。
+
+历史个人/第三方音频及由其导出的模型文件未迁入公开仓库。这里的测试均使用合成信号。
+
+### 尚未完成
+
+- 运行完整 GitHub Actions 测试并修复失败项。
+- 迁移历史整首切比雪夫拟合、修复评估、瞬态检测与提取。
+- 实验三 C0/C1 连续性约束尚未执行。
+- 尚无 FSGSound 容器实现。
