@@ -171,6 +171,26 @@ class SignalResearchTests(unittest.TestCase):
             self.assertLess(
                 continuity_errors(c1_model)["max_abs_derivative_jump_per_second"], 1e-6
             )
+            comparison_dir = Path(directory) / "comparison"
+            comparison = subprocess.run(
+                [sys.executable, str(project_root/"main.py"), "compare-chebyshev",
+                 str(source), str(comparison_dir), "--segment-seconds", "0.01", "--degree", "5"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(comparison.returncode, 0, comparison.stderr)
+            comparison_report = json.loads(
+                (comparison_dir/"比较报告.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                set(comparison_report["modes"]), {"independent", "C0", "C1"}
+            )
+            for mode in ("independent", "C0", "C1"):
+                self.assertEqual(comparison_report["modes"][mode]["status"], "success")
+                self.assertGreater(comparison_report["modes"][mode]["model_bytes"], 0)
+            self.assertLess(
+                comparison_report["modes"]["C1"]["metrics"]["max_abs_derivative_jump_per_second"],
+                1e-6,
+            )
             detect = subprocess.run(
                 [sys.executable, str(project_root/"main.py"), "detect-transients",
                  str(source), str(report_path), "--count", "8"],
