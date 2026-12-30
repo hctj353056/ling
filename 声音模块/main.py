@@ -18,6 +18,7 @@ from 信息研究.切比雪夫 import (
 )
 from 信息研究.修复 import propose_isolated_repairs
 from 信息研究.瞬态 import detect_transients
+from 信息研究.提取 import export_transient_clips
 from UDSR.单位模型 import load_element, save_element
 from UDSR.拟合 import fit_element
 from UDSR.合成 import render_element
@@ -33,6 +34,7 @@ COMMANDS = {
     "unit-render": "将单位声音参数 JSON 渲染为 WAV（已实现）",
     "fit-chebyshev": "执行分段切比雪夫拟合并保存参数模型（已实现）",
     "detect-transients": "检测强瞬态候选并保存分析报告（已实现）",
+    "extract-transients": "截取瞬态候选片段并生成索引（已实现）",
 }
 
 
@@ -75,6 +77,15 @@ def build_parser():
             sub.add_argument("--count", type=int, default=16, help="返回最强候选数量")
             sub.add_argument("--min-spacing", type=float, default=0.12, help="候选最小间隔（秒）")
             sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有 JSON")
+        elif name == "extract-transients":
+            sub.add_argument("--count", type=int, default=16)
+            sub.add_argument("--min-spacing", type=float, default=0.12)
+            sub.add_argument("--before", type=float, default=0.03, help="候选前置截取秒数")
+            sub.add_argument("--after", type=float, default=0.4, help="候选后置截取秒数")
+            sub.add_argument("--fit", action="store_true", help="为片段额外拟合单位声音参数 JSON")
+            sub.add_argument("--periodic-preview", action="store_true", help="生成候选周期重复试听 WAV")
+            sub.add_argument("--encoding", default="FLOAT", help="片段 WAV 编码，默认 FLOAT")
+            sub.add_argument("--overwrite", action="store_true", help="允许写入已有输出目录")
     return parser
 
 
@@ -187,6 +198,22 @@ def main():
             saved = save_json(args.output, report, overwrite=args.overwrite)
             result = {"operation": "detect-transients", "input": args.input,
                       "output": saved, "report": report}
+        elif args.command == "extract-transients":
+            audio = read_audio(args.input)
+            report = detect_transients(
+                audio, count=args.count, min_spacing_seconds=args.min_spacing
+            )
+            result = {
+                "operation": "extract-transients",
+                "input": args.input,
+                **export_transient_clips(
+                    audio, report, args.output,
+                    before_seconds=args.before, after_seconds=args.after,
+                    fit_models=args.fit, periodic_preview=args.periodic_preview,
+                    encoding=args.encoding, overwrite=args.overwrite,
+                    source_name=Path(args.input).name,
+                ),
+            }
         else:
             parser.error(
                 f"命令 '{args.command}' 尚未实现。请查看 工程计划.md 的阶段进度。"
