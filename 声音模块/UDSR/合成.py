@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-from ..核心.异常 import AudioValidationError
-from ..核心.数据模型 import AudioData
+from 核心.异常 import AudioValidationError
+from 核心.数据模型 import AudioData
 from .单位模型 import SoundElement
 
 
