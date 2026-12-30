@@ -17,6 +17,7 @@ from 信息研究.切比雪夫 import (
 )
 from 信息研究.修复 import propose_isolated_repairs
 from 信息研究.瞬态 import detect_transients
+from 信息研究.提取 import extract_transient_clips
 
 
 class SignalResearchTests(unittest.TestCase):
@@ -47,6 +48,23 @@ class SignalResearchTests(unittest.TestCase):
         broken["sample_offsets"][-1] -= 1
         with self.assertRaises(AudioIntegrityError):
             reconstruct_piecewise_chebyshev(broken)
+
+    def test_transient_clip_extraction_clamps_to_audio_boundaries(self):
+        audio = AudioData(np.zeros(1000, dtype=np.float64), 1000)
+        report = {
+            "events": [
+                {"time_seconds": 0.0, "strength": 10.0, "spectral_flux": 1.0},
+                {"time_seconds": 0.5, "strength": 8.0, "spectral_flux": 0.8},
+            ]
+        }
+        clips = extract_transient_clips(
+            audio, report, before_seconds=0.2, after_seconds=0.2
+        )
+        self.assertEqual(len(clips), 2)
+        self.assertEqual((clips[0]["start_frame"], clips[0]["end_frame"]), (0, 200))
+        self.assertEqual((clips[1]["start_frame"], clips[1]["end_frame"]), (300, 700))
+        self.assertEqual(clips[1]["interval_from_previous_seconds"], 0.5)
+        self.assertEqual(clips[0]["audio"].frames, 200)
 
     def test_isolated_outlier_repair_is_only_a_proposal(self):
         t = np.arange(1000, dtype=np.float64)
@@ -105,8 +123,27 @@ class SignalResearchTests(unittest.TestCase):
             self.assertGreaterEqual(index["candidate_count"], 3)
             first = index["clips"][0]
             self.assertTrue((clips_dir/first["wav_file"]).is_file())
+            self.assertGreater(first["end_frame"], first["start_frame"])
+            self.assertEqual(first["wav_frames"], first["end_frame"]-first["start_frame"])
+            clip_info = sf.info(clips_dir/first["wav_file"])
+            self.assertEqual(clip_info.samplerate, rate)
+            self.assertEqual(clip_info.frames, first["wav_frames"])
             # 极短切片无法满足拟合窗口要求，但 WAV 仍应保留并记录拟合错误。
             self.assertIn("fit_error", first)
+            blocked = subprocess.run(
+                [sys.executable, str(project_root/"main.py"), "extract-transients",
+                 str(source), str(clips_dir), "--count", "8", "--before", "0",
+                 "--after", "0.001"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(blocked.returncode, 0)
+            replaced = subprocess.run(
+                [sys.executable, str(project_root/"main.py"), "extract-transients",
+                 str(source), str(clips_dir), "--count", "8", "--before", "0",
+                 "--after", "0.001", "--overwrite"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(replaced.returncode, 0, replaced.stderr)
 
     def test_transient_detector_finds_synthetic_pulse_train(self):
         rate = 8000
