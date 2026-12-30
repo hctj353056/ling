@@ -155,6 +155,19 @@ class SignalResearchTests(unittest.TestCase):
             )
             self.assertEqual(fit.returncode, 0, fit.stderr)
             self.assertTrue(model_path.is_file())
+            c1_model_path = Path(directory) / "fit-c1.npz"
+            c1_fit = subprocess.run(
+                [sys.executable, str(project_root/"main.py"), "fit-chebyshev",
+                 str(source), str(c1_model_path), "--segment-seconds", "0.01",
+                 "--degree", "5", "--continuity", "C1"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(c1_fit.returncode, 0, c1_fit.stderr)
+            c1_model, _ = load_chebyshev_model(c1_model_path)
+            self.assertEqual(c1_model["continuity"], "C1")
+            self.assertLess(
+                continuity_errors(c1_model)["max_abs_derivative_jump_per_second"], 1e-6
+            )
             detect = subprocess.run(
                 [sys.executable, str(project_root/"main.py"), "detect-transients",
                  str(source), str(report_path), "--count", "8"],
