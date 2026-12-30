@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from 核心.数据模型 import AudioData
+from 核心.异常 import AudioIntegrityError
 from 信息研究.切比雪夫 import (
     error_metrics, fit_piecewise_chebyshev, load_chebyshev_model,
     reconstruct_piecewise_chebyshev, save_chebyshev_model,
@@ -40,7 +41,7 @@ class SignalResearchTests(unittest.TestCase):
         broken = dict(model)
         broken["sample_offsets"] = model["sample_offsets"].copy()
         broken["sample_offsets"][-1] -= 1
-        with self.assertRaises(ValueError):
+        with self.assertRaises(AudioIntegrityError):
             reconstruct_piecewise_chebyshev(broken)
 
     def test_isolated_outlier_repair_is_only_a_proposal(self):
