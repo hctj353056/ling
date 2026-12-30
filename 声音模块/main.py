@@ -194,6 +194,8 @@ def main():
                 "continuity": model["continuity"],
                 "coefficient_count": len(model["coefficients"]),
                 "constraint_count": model["constraint_count"],
+                "constraint_rank": model["constraint_rank"],
+                "max_constraint_residual": model["max_constraint_residual"],
                 "effective_parameter_count": model["effective_parameter_count"],
                 "metrics_against_original": selected_metrics,
                 "repair": repair_report,
@@ -225,6 +227,8 @@ def main():
                         "segments": len(model["segment_lengths"]),
                         "coefficient_count": model["coefficient_count"],
                         "constraint_count": model["constraint_count"],
+                        "constraint_rank": model["constraint_rank"],
+                        "max_constraint_residual": model["max_constraint_residual"],
                         "effective_parameter_count": model["effective_parameter_count"],
                     }
                 except Exception as exc:
