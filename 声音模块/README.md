@@ -14,7 +14,9 @@
 
 - `核心/数据模型.py`：统一解码音频数据模型，约定样本形状为 `(frames, channels)`，保留输入 dtype，不隐式归一化。
 - `核心/异常.py`：统一异常类型。
-- `核心/读写.py`：soundfile/libsndfile 读写、FFmpeg 解码回退、格式探测和显式片段读取；当前写出支持 WAV/FLAC/OGG/AIFF。
+- `核心/读写.py`：soundfile/libsndfile 读写、FFmpeg 解码回退、格式探测和显式片段读取。
+- `核心/格式转换.py`：显式重采样、有限的声道映射和 WAV/FLAC/OGG/AIFF/MP3/M4A/AAC 转换。
+- `main.py convert`：格式转换命令；`main.py analyze`：基础元数据探测命令。
 - `测试/test_audio_data.py`：数据模型基础测试。
 - `历史实验/`：V0.0.3 扩展版算法基线、迁移映射与历史结果边界。
 - `素材/来源与许可.md`：历史素材来源和公开边界记录。
@@ -40,4 +42,4 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-根目录 main.py 仍是命令行入口骨架；除已明确实现的核心数据模型外，其他子命令暂不可用。
+根目录 main.py 已接通 `convert` 与基础 `analyze`；`encode`、`decode`、`fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
