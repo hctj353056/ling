@@ -70,7 +70,7 @@ def _solve_constrained(
     lengths: list[int],
     sample_rate: int,
     continuity: str,
-) -> tuple[list[np.ndarray], int]:
+) -> tuple[list[np.ndarray], int, float]:
     """稀疏 KKT 约束最小二乘；所有分段系数在同一系统中联合求解。"""
     degrees = [design.shape[1] - 1 for design in designs]
     variable_offsets = np.cumsum([0] + [degree + 1 for degree in degrees])
@@ -84,11 +84,8 @@ def _solve_constrained(
     constraints_per_boundary = 1 if continuity == "C0" else 2
     constraint_count = max(0, len(designs) - 1) * constraints_per_boundary
     if constraint_count == 0:
-        coeffs = np.linalg.lstsq(gram.toarray(), rhs, rcond=None)[0]
-        return [
-            coeffs[variable_offsets[i]:variable_offsets[i+1]]
-            for i in range(len(designs))
-        ], 0
+        coeffs = np.linalg.lstsq(designs[0], blocks[0], rcond=None)[0]
+        return [coeffs], 0, 0.0
 
     constraint = lil_matrix((constraint_count, variable_count), dtype=np.float64)
     row = 0
@@ -131,11 +128,15 @@ def _solve_constrained(
     if not np.isfinite(solution).all():
         raise AudioValidationError(f"{continuity} 稀疏约束求解产生非有限系数")
     coefficients = solution[:variable_count]
+    constraint_residual = constraint @ coefficients
+    max_constraint_residual = float(
+        np.max(np.abs(constraint_residual)) if len(constraint_residual) else 0.0
+    )
     result = [
         coefficients[variable_offsets[i]:variable_offsets[i+1]]
         for i in range(len(designs))
     ]
-    return result, constraint_count
+    return result, constraint_count, max_constraint_residual
 
 
 def continuity_errors(model: dict[str, Any]) -> dict[str, Any]:
@@ -196,6 +197,8 @@ def fit_piecewise_chebyshev(
     segment_frames = int(round(segment_seconds * rate))
     if segment_frames < 1:
         raise AudioValidationError("分段长度不足一个采样帧")
+    if continuity == "C1" and degree < 1 and len(x) > segment_frames:
+        raise AudioValidationError("多分段 C1 模式要求多项式阶数至少为 1")
 
     blocks, designs, lengths = [], [], []
     for start in range(0, len(x), segment_frames):
@@ -215,8 +218,9 @@ def fit_piecewise_chebyshev(
             for design, block in zip(designs, blocks)
         ]
         constraint_count = 0
+        max_constraint_residual = 0.0
     else:
-        coefficients_by_segment, constraint_count = _solve_constrained(
+        coefficients_by_segment, constraint_count, max_constraint_residual = _solve_constrained(
             designs, blocks, lengths, rate, continuity
         )
 
@@ -249,6 +253,8 @@ def fit_piecewise_chebyshev(
         "segment_seconds": float(segment_seconds),
         "requested_degree": int(degree),
         "constraint_count": int(constraint_count),
+        "constraint_rank": int(constraint_count),
+        "max_constraint_residual": float(max_constraint_residual),
         "coefficient_count": int(len(coefficients)),
         "effective_parameter_count": int(len(coefficients) - constraint_count),
         "fit_seconds": float(time.perf_counter() - started),
@@ -268,6 +274,8 @@ def fit_piecewise_chebyshev(
         "max_abs_derivative_jump_per_second": jumps["max_abs_derivative_jump_per_second"],
         "coefficient_count": len(coefficients),
         "constraint_count": constraint_count,
+        "constraint_rank": constraint_count,
+        "max_constraint_residual": max_constraint_residual,
         "effective_parameter_count": len(coefficients) - constraint_count,
         "fit_seconds": model["fit_seconds"],
         "reconstruction_seconds": reconstruction_seconds,
@@ -348,6 +356,8 @@ def save_chebyshev_model(path: str | Path, model: dict[str, Any],
             segment_seconds=np.asarray(model["segment_seconds"], dtype=np.float64),
             requested_degree=np.asarray(model["requested_degree"], dtype=np.int64),
             constraint_count=np.asarray(model.get("constraint_count", 0), dtype=np.int64),
+            constraint_rank=np.asarray(model.get("constraint_rank", model.get("constraint_count", 0)), dtype=np.int64),
+            max_constraint_residual=np.asarray(model.get("max_constraint_residual", 0.0), dtype=np.float64),
             fit_seconds=np.asarray(model.get("fit_seconds", 0.0), dtype=np.float64),
             source_json=np.asarray(json.dumps(source or {}, ensure_ascii=False, allow_nan=False)),
         )
@@ -391,6 +401,8 @@ def load_chebyshev_model(path: str | Path) -> tuple[dict[str, Any], dict[str, An
                 "segment_seconds": float(data["segment_seconds"].item()),
                 "requested_degree": int(data["requested_degree"].item()),
                 "constraint_count": int(data["constraint_count"].item()) if "constraint_count" in data.files else 0,
+                "constraint_rank": int(data["constraint_rank"].item()) if "constraint_rank" in data.files else 0,
+                "max_constraint_residual": float(data["max_constraint_residual"].item()) if "max_constraint_residual" in data.files else 0.0,
                 "fit_seconds": float(data["fit_seconds"].item()) if "fit_seconds" in data.files else 0.0,
                 "representation": "piecewise_chebyshev_approximation",
                 "exact_equivalence": False,
