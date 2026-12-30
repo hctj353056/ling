@@ -25,6 +25,7 @@ class ConvertAudioTests(unittest.TestCase):
             self.assertEqual(result["output_channels"], 2)
             self.assertEqual(result["output_sample_rate_hz"], 48000)
             self.assertEqual(result["writer"], "soundfile/libsndfile")
+            self.assertEqual(result["output_info"]["encoding"], "PCM_24")
 
     def test_explicit_downmix_and_resampling(self):
         with tempfile.TemporaryDirectory() as directory:
