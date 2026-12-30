@@ -18,6 +18,7 @@ from 信息研究.切比雪夫 import (
 from 信息研究.修复 import propose_isolated_repairs
 from 信息研究.瞬态 import detect_transients
 from 信息研究.提取 import extract_transient_clips
+from 信息研究.实验三 import generate_synthetic_signal
 
 
 class SignalResearchTests(unittest.TestCase):
@@ -263,6 +264,17 @@ class SignalResearchTests(unittest.TestCase):
                 cwd=project_root, capture_output=True, text=True, check=False,
             )
             self.assertEqual(replaced.returncode, 0, replaced.stderr)
+
+    def test_synthetic_signal_families_are_reproducible(self):
+        first, meta = generate_synthetic_signal("random_noise", 4000, 0.2, 123)
+        second, meta2 = generate_synthetic_signal("random_noise", 4000, 0.2, 123)
+        np.testing.assert_array_equal(first, second)
+        self.assertEqual(meta, meta2)
+        for family in ("harmonic", "sweep", "amplitude_modulated", "piecewise_change", "pulse_train"):
+            samples, info = generate_synthetic_signal(family, 4000, 0.2, 123)
+            self.assertEqual(len(samples), 800)
+            self.assertTrue(np.isfinite(samples).all())
+            self.assertTrue(info)
 
     def test_transient_detector_finds_synthetic_pulse_train(self):
         rate = 8000
