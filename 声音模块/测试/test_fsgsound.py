@@ -82,10 +82,18 @@ class FSGSoundTests(unittest.TestCase):
         with self.assertRaises(AudioValidationError):
             compile_timeline(parse_fsg(xml), {1: audio})
 
+    def test_declared_duration_within_one_sample_is_accepted(self):
+        xml = '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s"/></fsg>'
+        audio = AudioData(np.zeros((29, 1), dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {1: audio})
+        self.assertEqual(plan.events[0].source_end_frame, 29)
+        self.assertEqual(plan.events[0].source_duration, Decimal("2.9"))
+
     def test_invalid_trim_range_and_cycle_mode_are_rejected(self):
         invalid = [
             '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s" 取样开始="2s" 取样结束="1s"/></fsg>',
             '<fsg 素材="." 时长="5s"><周期 素材号="1" 声明="3s" 开始="0" 结束="4s" 间隔="1s" 模式="循环"/></fsg>',
+            '<fsg 素材="." 时长="5s"><周期 素材号="1" 声明="3s" 结束="4s" 间隔="1s" 模式="播放结束后"/></fsg>',
         ]
         for xml in invalid:
             with self.subTest(xml=xml), self.assertRaises(AudioValidationError):
