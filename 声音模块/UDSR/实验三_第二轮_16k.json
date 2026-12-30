@@ -1,0 +1,381 @@
+{
+  "experiment": "UDSR experiment 3: 16 kHz Independent vs C0 vs C1 scan",
+  "schema_version": "udsr-continuity-results/0.0.1",
+  "source": {
+    "repository": "hctj353056/ling",
+    "code_commit": "73ae583adbdd956ca67506a949b62801155fa98f",
+    "github_actions_run": "https://github.com/hctj353056/ling/actions/runs/52736384165",
+    "test_result": "39 tests; 37 passed; 2 skipped (optional FFmpeg/ffprobe paths unavailable in runner)"
+  },
+  "software": {
+    "numpy": "2.4.6",
+    "python": "3.11.18",
+    "scipy": "1.17.1"
+  },
+  "configuration": {
+    "sample_rate_hz": 16000,
+    "duration_seconds": 0.5,
+    "segment_seconds": [
+      0.002,
+      0.005,
+      0.01
+    ],
+    "polynomial_degrees": [
+      5,
+      9,
+      13
+    ],
+    "base_seed": 3030,
+    "signal_families": [
+      "harmonic",
+      "sweep",
+      "amplitude_modulated",
+      "piecewise_change",
+      "pulse_train",
+      "random_noise"
+    ],
+    "configuration_cases": 54,
+    "fits": 162,
+    "failures": 0
+  },
+  "summary_by_mode": {
+    "C0": {
+      "median_fit_seconds": 0.005760952999999347,
+      "median_max_abs_derivative_jump_per_second": 5201.014262077328,
+      "median_max_abs_value_jump": 8.881784197001252e-16,
+      "median_model_bytes": 9523,
+      "median_reconstruction_seconds": 0.001544785000000104,
+      "median_relative_rmse": 0.29201453623044166,
+      "successful_cases": 54
+    },
+    "C1": {
+      "median_fit_seconds": 0.008085246500009191,
+      "median_max_abs_derivative_jump_per_second": 1.7053025658242404e-12,
+      "median_max_abs_value_jump": 3.774758283725532e-15,
+      "median_model_bytes": 9990,
+      "median_reconstruction_seconds": 0.001543094500007669,
+      "median_relative_rmse": 0.40619822699372343,
+      "successful_cases": 54
+    },
+    "independent": {
+      "median_fit_seconds": 0.003728456499999311,
+      "median_max_abs_derivative_jump_per_second": 4547.402929320152,
+      "median_max_abs_value_jump": 0.40474593458654806,
+      "median_model_bytes": 8749.5,
+      "median_reconstruction_seconds": 0.001534570499998722,
+      "median_relative_rmse": 0.28527902922190773,
+      "successful_cases": 54
+    }
+  },
+  "summary_by_signal_family": {
+    "amplitude_modulated": {
+      "C0": {
+        "median_max_abs_value_jump": 8.881784197001252e-16,
+        "median_relative_rmse": 0.029449606636897694,
+        "successful_cases": 9
+      },
+      "C1": {
+        "median_max_abs_value_jump": 1.0547118733938987e-14,
+        "median_relative_rmse": 0.04572708064124347,
+        "successful_cases": 9
+      },
+      "independent": {
+        "median_max_abs_value_jump": 0.06382200944329419,
+        "median_relative_rmse": 0.02907886494223976,
+        "successful_cases": 9
+      },
+      "relative_to_independent": {
+        "C0": {
+          "median_deltas": {
+            "fit_seconds": 0.0024847370000031788,
+            "max_abs_derivative_jump_per_second": 3.679766325156919,
+            "max_abs_value_jump": -0.0638220094432933,
+            "model_bytes": -11,
+            "relative_rmse": 0.0003707416946579327
+          },
+          "median_ratios": {
+            "fit_seconds": 1.568151319846476,
+            "model_bytes": 0.9989252367837711,
+            "relative_rmse": 1.0265022277395366
+          },
+          "paired_cases": 9
+        },
+        "C1": {
+          "median_deltas": {
+            "fit_seconds": 0.004352498000017135,
+            "max_abs_derivative_jump_per_second": -4033.500526112224,
+            "max_abs_value_jump": -0.06382200944328087,
+            "model_bytes": -14,
+            "relative_rmse": 0.016250520605473273
+          },
+          "median_ratios": {
+            "fit_seconds": 2.0906796478220397,
+            "model_bytes": 0.9987908913817425,
+            "relative_rmse": 1.5725194477869948
+          },
+          "paired_cases": 9
+        }
+      }
+    },
+    "harmonic": {
+      "C0": {
+        "median_max_abs_value_jump": 6.661338147750939e-16,
+        "median_relative_rmse": 0.20912631772479454,
+        "successful_cases": 9
+      },
+      "C1": {
+        "median_max_abs_value_jump": 5.995204332975845e-15,
+        "median_relative_rmse": 0.21376543683893146,
+        "successful_cases": 9
+      },
+      "independent": {
+        "median_max_abs_value_jump": 0.21559369899567188,
+        "median_relative_rmse": 0.20894429097897374,
+        "successful_cases": 9
+      },
+      "relative_to_independent": {
+        "C0": {
+          "median_deltas": {
+            "fit_seconds": 0.0019039059999954588,
+            "max_abs_derivative_jump_per_second": 53.765438609420016,
+            "max_abs_value_jump": -0.21559369899567155,
+            "model_bytes": 684,
+            "relative_rmse": 0.0031333047280534543
+          },
+          "median_ratios": {
+            "fit_seconds": 1.5343006006311544,
+            "model_bytes": 1.088768115942029,
+            "relative_rmse": 1.011812207107221
+          },
+          "paired_cases": 9
+        },
+        "C1": {
+          "median_deltas": {
+            "fit_seconds": 0.004333333999980482,
+            "max_abs_derivative_jump_per_second": -5380.988970804199,
+            "max_abs_value_jump": -0.2155936989956695,
+            "model_bytes": 807,
+            "relative_rmse": 0.015140180985765167
+          },
+          "median_ratios": {
+            "fit_seconds": 2.0570956181589626,
+            "model_bytes": 1.1053312629399585,
+            "relative_rmse": 1.3284050222739627
+          },
+          "paired_cases": 9
+        }
+      }
+    },
+    "piecewise_change": {
+      "C0": {
+        "median_max_abs_value_jump": 8.881784197001252e-16,
+        "median_relative_rmse": 0.16634008117594606,
+        "successful_cases": 9
+      },
+      "C1": {
+        "median_max_abs_value_jump": 5.384581669432009e-15,
+        "median_relative_rmse": 0.23252955565060565,
+        "successful_cases": 9
+      },
+      "independent": {
+        "median_max_abs_value_jump": 0.5734160430247128,
+        "median_relative_rmse": 0.1649054045791002,
+        "successful_cases": 9
+      },
+      "relative_to_independent": {
+        "C0": {
+          "median_deltas": {
+            "fit_seconds": 0.0020280789999986837,
+            "max_abs_derivative_jump_per_second": 379.58761019801204,
+            "max_abs_value_jump": -0.5734160430247124,
+            "model_bytes": 1297,
+            "relative_rmse": 0.0028143507546142506
+          },
+          "median_ratios": {
+            "fit_seconds": 1.5428466809613552,
+            "model_bytes": 1.1630686198920586,
+            "relative_rmse": 1.0415192875710508
+          },
+          "paired_cases": 9
+        },
+        "C1": {
+          "median_deltas": {
+            "fit_seconds": 0.004310850999999616,
+            "max_abs_derivative_jump_per_second": -3352.4264692338324,
+            "max_abs_value_jump": -0.5734160430247095,
+            "model_bytes": 1369,
+            "relative_rmse": 0.03324940927468249
+          },
+          "median_ratios": {
+            "fit_seconds": 2.07845573559671,
+            "model_bytes": 1.1867771781033154,
+            "relative_rmse": 1.4100784400857413
+          },
+          "paired_cases": 9
+        }
+      }
+    },
+    "pulse_train": {
+      "C0": {
+        "median_max_abs_value_jump": 2.220446049250313e-16,
+        "median_relative_rmse": 0.011112454816851792,
+        "successful_cases": 9
+      },
+      "C1": {
+        "median_max_abs_value_jump": 1.3600232051658168e-15,
+        "median_relative_rmse": 0.020587054624343522,
+        "successful_cases": 9
+      },
+      "independent": {
+        "median_max_abs_value_jump": 0.0057314314420285895,
+        "median_relative_rmse": 0.01102445032286586,
+        "successful_cases": 9
+      },
+      "relative_to_independent": {
+        "C0": {
+          "median_deltas": {
+            "fit_seconds": 0.002019866000011916,
+            "max_abs_derivative_jump_per_second": 0.354804933567209,
+            "max_abs_value_jump": -0.005731431442028478,
+            "model_bytes": 3793,
+            "relative_rmse": 0.00008800449398593119
+          },
+          "median_ratios": {
+            "fit_seconds": 1.5478322982163493,
+            "model_bytes": 1.8775461866414023,
+            "relative_rmse": 1.0110930857104365
+          },
+          "paired_cases": 9
+        },
+        "C1": {
+          "median_deltas": {
+            "fit_seconds": 0.004497864000001073,
+            "max_abs_derivative_jump_per_second": -968.0660445224088,
+            "max_abs_value_jump": -0.005731431442026036,
+            "model_bytes": 5480,
+            "relative_rmse": 0.009562604301477661
+          },
+          "median_ratios": {
+            "fit_seconds": 2.0960225454923957,
+            "model_bytes": 2.1736988648532876,
+            "relative_rmse": 1.828550142197358
+          },
+          "paired_cases": 9
+        }
+      }
+    },
+    "random_noise": {
+      "C0": {
+        "median_max_abs_value_jump": 8.881784197001252e-16,
+        "median_relative_rmse": 0.9406909785374071,
+        "successful_cases": 9
+      },
+      "C1": {
+        "median_max_abs_value_jump": 3.774758283725532e-15,
+        "median_relative_rmse": 0.946479184831173,
+        "successful_cases": 9
+      },
+      "independent": {
+        "median_max_abs_value_jump": 0.8207012227766677,
+        "median_relative_rmse": 0.9345878482015357,
+        "successful_cases": 9
+      },
+      "relative_to_independent": {
+        "C0": {
+          "median_deltas": {
+            "fit_seconds": 0.0020967250000012427,
+            "max_abs_derivative_jump_per_second": 13.24516191893656,
+            "max_abs_value_jump": -0.8207012227766675,
+            "model_bytes": -11,
+            "relative_rmse": 0.0071456374996171634
+          },
+          "median_ratios": {
+            "fit_seconds": 1.5584820122426997,
+            "model_bytes": 0.9993218040013564,
+            "relative_rmse": 1.0078920126438586
+          },
+          "paired_cases": 9
+        },
+        "C1": {
+          "median_deltas": {
+            "fit_seconds": 0.004410149000008801,
+            "max_abs_derivative_jump_per_second": -10130.294785497621,
+            "max_abs_value_jump": -0.8207012227766668,
+            "model_bytes": -9,
+            "relative_rmse": 0.012994692679590192
+          },
+          "median_ratios": {
+            "fit_seconds": 2.1030238217703863,
+            "model_bytes": 0.999067480501865,
+            "relative_rmse": 1.0143520125301455
+          },
+          "paired_cases": 9
+        }
+      }
+    },
+    "sweep": {
+      "C0": {
+        "median_max_abs_value_jump": 1.5543122344752192e-15,
+        "median_relative_rmse": 0.6810420164773466,
+        "successful_cases": 9
+      },
+      "C1": {
+        "median_max_abs_value_jump": 9.880984919163893e-15,
+        "median_relative_rmse": 0.7074312191227156,
+        "successful_cases": 9
+      },
+      "independent": {
+        "median_max_abs_value_jump": 1.3474932432506255,
+        "median_relative_rmse": 0.6734858110121514,
+        "successful_cases": 9
+      },
+      "relative_to_independent": {
+        "C0": {
+          "median_deltas": {
+            "fit_seconds": 0.002028596999991805,
+            "max_abs_derivative_jump_per_second": -130.36430118519093,
+            "max_abs_value_jump": -1.347493243250623,
+            "model_bytes": -7,
+            "relative_rmse": 0.009499559707891625
+          },
+          "median_ratios": {
+            "fit_seconds": 1.5289450349367724,
+            "model_bytes": 0.999395323837678,
+            "relative_rmse": 1.0173724580626353
+          },
+          "paired_cases": 9
+        },
+        "C1": {
+          "median_deltas": {
+            "fit_seconds": 0.004327918000001318,
+            "max_abs_derivative_jump_per_second": -28330.117002996063,
+            "max_abs_value_jump": -1.3474932432506157,
+            "model_bytes": -7,
+            "relative_rmse": 0.028593276123951003
+          },
+          "median_ratios": {
+            "fit_seconds": 2.053778873283186,
+            "model_bytes": 0.9994947155669712,
+            "relative_rmse": 1.050402558681302
+          },
+          "paired_cases": 9
+        }
+      }
+    }
+  },
+  "derived_overall_comparison": {
+    "C0": {
+      "relative_rmse_median_ratio_to_independent": 1.023610242319265,
+      "relative_rmse_median_change_percent": 2.3610242319265007,
+      "fit_time_median_ratio_to_independent": 1.5451308068098453,
+      "model_size_median_change_percent": 8.8405051717241
+    },
+    "C1": {
+      "relative_rmse_median_ratio_to_independent": 1.4238629039842856,
+      "relative_rmse_median_change_percent": 42.386290398428564,
+      "fit_time_median_ratio_to_independent": 2.1685237577562417,
+      "model_size_median_change_percent": 14.177953025887202
+    }
+  },
+  "interpretation_boundary": "Results apply only to this 16 kHz synthetic signal set and this parameter grid. Do not merge its raw medians with the 8 kHz first round."
+}
