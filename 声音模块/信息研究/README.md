@@ -70,6 +70,31 @@ python main.py extract-transients input.wav clips/ --fit --encoding FLOAT
 
 `fit-chebyshev`、`detect-transients` 和 `extract-transients` 当前只接受单声道。多声道必须先显式转换。输出目录/文件不会覆盖已有内容，除非指定 `--overwrite`。
 
+### Independent/C0/C1 多信号族实验
+
+文件：`实验三.py`
+
+API：`run_synthetic_continuity_experiment(...)`
+
+六类固定生成器：
+- 多谐波平稳信号；
+- 线性扫频；
+- 幅度调制；
+- 分段频率/偏置变化；
+- 高斯脉冲列；
+- 固定 seed 高斯噪声。
+
+默认扫描：采样率 8 kHz、时长 0.5 秒、分段时长 5/10/20 ms、多项式阶数 3/5/9。每组配置对三种模式使用同一数组和相同边界。报告包含误差、连续性跳变、约束诊断、参数量、拟合/重建耗时和 NPZ 模型字节数。
+
+CLI：
+
+```bash
+python main.py experiment-chebyshev experiment-3.json
+python main.py experiment-chebyshev quick.json --sample-rate 4000 --duration 0.2 --segment-seconds 0.02 --degrees 3 --seed 123
+```
+
+完整默认扫描会运行 6 × 3 × 3 × 3 = 162 次拟合。它只衡量数值近似、边界约束、文件大小和计算成本，不直接推断听觉质量。
+
 ## 测试
 
 `测试/test_signal_research.py` 使用合成信号覆盖：
