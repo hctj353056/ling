@@ -16,9 +16,9 @@ from .异常 import (
 
 MAX_INDEX_BYTES = 2 * 1024 * 1024
 _INDEX_VERSION = "0.1"
-_ID_RE = re.compile(r"(?:0|[1-9][0-9]*)\\Z")
-_TYPE_RE = re.compile(r"(?:audio|image|video|document|font|data|binary|x-[a-z0-9][a-z0-9.-]*)\\Z")
-_SHA256_RE = re.compile(r"[0-9a-fA-F]{64}\\Z")
+_ID_RE = re.compile(r"(?:0|[1-9][0-9]*)\Z")
+_TYPE_RE = re.compile(r"(?:audio|image|video|document|font|data|binary|x-[a-z0-9][a-z0-9.-]*)\Z")
+_SHA256_RE = re.compile(r"[0-9a-fA-F]{64}\Z")
 _ALLOWED_ATTRIBUTES = {
     "编号", "类型", "地址", "名称", "媒体类型",
     "哈希算法", "哈希值", "来源", "许可", "元数据",
