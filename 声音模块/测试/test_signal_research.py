@@ -282,6 +282,10 @@ class SignalResearchTests(unittest.TestCase):
         self.assertEqual(report["failure_count"], 0)
         for mode in ("independent", "C0", "C1"):
             self.assertEqual(report["summary_by_mode"][mode]["successful_cases"], 54)
+        pulse_c1 = report["summary_by_signal_family"]["pulse_train"]["relative_to_independent"]["C1"]
+        self.assertEqual(pulse_c1["paired_cases"], 9)
+        self.assertIn("relative_rmse", pulse_c1["median_deltas"])
+        self.assertIn("fit_seconds", pulse_c1["median_ratios"])
         print("EXPERIMENT3_FULL_SUMMARY=" + json.dumps(
             report["summary_by_mode"], ensure_ascii=False, sort_keys=True
         ))
