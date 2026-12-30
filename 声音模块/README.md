@@ -22,9 +22,10 @@
 - `信息研究/切比雪夫.py`：分段切比雪夫拟合、模型存取与误差指标。
 - `信息研究/修复.py`：孤立异常点候选检测和拉格朗日替换建议，不自动决定采用。
 - `信息研究/瞬态.py`：STFT 正谱通量瞬态候选与周期估计。
+- `信息研究/README.md`：算法接口、模型边界、CLI 和测试说明。
 - `核心/序列化.py`：UTF-8 原子 JSON 写入。
 - `测试/test_unit_sound.py`：单位声音 schema、三类渲染/拟合、CLI 与 JSON 往返测试。
-- `测试/test_signal_research.py`：切比雪夫模型往返、损坏模型检测、孤立点修复候选、瞬态检测与研究 CLI 测试。
+- `测试/test_signal_research.py`：切比雪夫模型往返、损坏模型检测、孤立点修复候选、人工脉冲列检测与研究 CLI 测试。
 - `历史实验/`：V0.0.3 扩展版算法基线、迁移映射与历史结果边界。
 - `素材/来源与许可.md`：历史素材来源和公开边界记录。
 
@@ -49,7 +50,7 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`detect-transients`。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`detect-transients`。GitHub Actions 当前 32 项测试中 30 项通过、2 项跳过。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
 
 研究命令示例（在声音模块目录执行）：
 
