@@ -128,6 +128,9 @@ class SignalResearchTests(unittest.TestCase):
             clip_info = sf.info(clips_dir/first["wav_file"])
             self.assertEqual(clip_info.samplerate, rate)
             self.assertEqual(clip_info.frames, first["wav_frames"])
+            clip_samples, clip_rate = sf.read(clips_dir/first["wav_file"], dtype="float64")
+            self.assertEqual(clip_rate, rate)
+            self.assertEqual(len(clip_samples), first["wav_frames"])
             # 极短切片无法满足拟合窗口要求，但 WAV 仍应保留并记录拟合错误。
             self.assertIn("fit_error", first)
             blocked = subprocess.run(
