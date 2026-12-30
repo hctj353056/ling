@@ -60,6 +60,7 @@
 python main.py fit-chebyshev input.wav model.npz --segment-seconds 0.001 --degree 11
 python main.py fit-chebyshev input.wav model-c0.npz --continuity C0
 python main.py fit-chebyshev input.wav model-c1.npz --continuity C1
+python main.py compare-chebyshev input.wav comparison/ --segment-seconds 0.001 --degree 11
 python main.py fit-chebyshev input.wav model.npz --repair-candidates
 python main.py detect-transients input.wav transients.json --count 16
 python main.py extract-transients input.wav clips/ --count 16 --before 0.03 --after 0.4 --fit
