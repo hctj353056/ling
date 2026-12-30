@@ -19,6 +19,7 @@ from 信息研究.切比雪夫 import (
 from 信息研究.修复 import propose_isolated_repairs
 from 信息研究.瞬态 import detect_transients
 from 信息研究.提取 import export_transient_clips
+from 信息研究.实验三 import run_synthetic_continuity_experiment
 from UDSR.单位模型 import load_element, save_element
 from UDSR.拟合 import fit_element
 from UDSR.合成 import render_element
@@ -34,6 +35,7 @@ COMMANDS = {
     "unit-render": "将单位声音参数 JSON 渲染为 WAV（已实现）",
     "fit-chebyshev": "执行分段切比雪夫拟合并保存参数模型（已实现）",
     "compare-chebyshev": "在同一输入上比较 Independent/C0/C1 并生成报告（已实现）",
+    "experiment-chebyshev": "运行多信号族 Independent/C0/C1 合成扫描（已实现）",
     "detect-transients": "检测强瞬态候选并保存分析报告（已实现）",
     "extract-transients": "截取瞬态候选片段并生成索引（已实现）",
 }
@@ -46,6 +48,15 @@ def build_parser():
     subparsers = parser.add_subparsers(dest="command")
     for name, description in COMMANDS.items():
         sub = subparsers.add_parser(name, help=description)
+        if name == "experiment-chebyshev":
+            sub.add_argument("output", help="输出实验报告 JSON")
+            sub.add_argument("--sample-rate", type=int, default=8000)
+            sub.add_argument("--duration", type=float, default=0.5)
+            sub.add_argument("--segment-seconds", default="0.005,0.01,0.02")
+            sub.add_argument("--degrees", default="3,5,9")
+            sub.add_argument("--seed", type=int, default=2026)
+            sub.add_argument("--overwrite", action="store_true")
+            continue
         sub.add_argument("input", help="输入文件")
         if name != "analyze":
             sub.add_argument("output", help="输出文件")
@@ -200,6 +211,21 @@ def main():
                 "metrics_against_original": selected_metrics,
                 "repair": repair_report,
                 "information_boundary": "分段参数模型是近似表示，不包含逐样本残差。",
+            }
+        elif args.command == "experiment-chebyshev":
+            segment_values = tuple(float(value) for value in args.segment_seconds.split(",") if value.strip())
+            degree_values = tuple(int(value) for value in args.degrees.split(",") if value.strip())
+            report = run_synthetic_continuity_experiment(
+                sample_rate=args.sample_rate, duration=args.duration,
+                segment_seconds=segment_values, degrees=degree_values, seed=args.seed,
+            )
+            saved = save_json(args.output, report, overwrite=args.overwrite)
+            result = {
+                "operation": "experiment-chebyshev",
+                "output": saved,
+                "case_count": report["case_count"],
+                "failure_count": report["failure_count"],
+                "summary_by_mode": report["summary_by_mode"],
             }
         elif args.command == "compare-chebyshev":
             audio = read_audio(args.input)
