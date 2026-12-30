@@ -78,7 +78,7 @@ class FSGSoundTests(unittest.TestCase):
 
     def test_declared_duration_must_match_actual_within_one_sample(self):
         xml = '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s"/></fsg>'
-        audio = AudioData(np.zeros((29, 1), dtype=np.float32), 10)
+        audio = AudioData(np.zeros((28, 1), dtype=np.float32), 10)
         with self.assertRaises(AudioValidationError):
             compile_timeline(parse_fsg(xml), {1: audio})
 
