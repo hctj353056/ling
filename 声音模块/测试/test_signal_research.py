@@ -12,7 +12,7 @@ import soundfile as sf
 from 核心.数据模型 import AudioData
 from 核心.异常 import AudioIntegrityError
 from 信息研究.切比雪夫 import (
-    error_metrics, fit_piecewise_chebyshev, load_chebyshev_model,
+    continuity_errors, error_metrics, fit_piecewise_chebyshev, load_chebyshev_model,
     reconstruct_piecewise_chebyshev, save_chebyshev_model,
 )
 from 信息研究.修复 import propose_isolated_repairs
@@ -39,6 +39,59 @@ class SignalResearchTests(unittest.TestCase):
             loaded, source = load_chebyshev_model(path)
             self.assertEqual(source["fixture"], "synthetic")
             np.testing.assert_allclose(reconstruct_piecewise_chebyshev(loaded), direct, rtol=0, atol=1e-12)
+
+    def test_c0_c1_constraints_with_unequal_tail_segment(self):
+        rate = 1000
+        t = np.arange(1030, dtype=np.float64) / rate
+        x = np.sin(2*np.pi*7*t) + 0.15*np.cos(2*np.pi*19*t)
+        audio = AudioData(x, rate)
+        independent, independent_model, independent_metrics = fit_piecewise_chebyshev(
+            audio, 0.1, 4, continuity="independent"
+        )
+        c0_audio, c0_model, c0_metrics = fit_piecewise_chebyshev(
+            audio, 0.1, 4, continuity="C0"
+        )
+        c1_audio, c1_model, c1_metrics = fit_piecewise_chebyshev(
+            audio, 0.1, 4, continuity="C1"
+        )
+        self.assertEqual(int(c1_model["segment_lengths"][-1]), 30)
+        self.assertEqual(c0_model["continuity"], "C0")
+        self.assertEqual(c1_model["continuity"], "C1")
+        self.assertEqual(c0_model["constraint_count"], len(c0_model["segment_lengths"])-1)
+        self.assertEqual(c1_model["constraint_count"], 2*(len(c1_model["segment_lengths"])-1))
+        c0_jumps = continuity_errors(c0_model)
+        c1_jumps = continuity_errors(c1_model)
+        self.assertLess(c0_jumps["max_abs_value_jump"], 1e-8)
+        self.assertLess(c1_jumps["max_abs_value_jump"], 1e-8)
+        self.assertLess(c1_jumps["max_abs_derivative_jump_per_second"], 1e-7)
+        self.assertTrue(np.isfinite(independent_metrics["relative_rmse"]))
+        self.assertTrue(np.isfinite(c0_metrics["relative_rmse"]))
+        self.assertTrue(np.isfinite(c1_metrics["relative_rmse"]))
+        self.assertEqual(independent.frames, c0_audio.frames)
+        self.assertEqual(c0_audio.frames, c1_audio.frames)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "c1.npz"
+            save_chebyshev_model(path, c1_model)
+            loaded, _ = load_chebyshev_model(path)
+            self.assertEqual(loaded["continuity"], "C1")
+            np.testing.assert_allclose(
+                reconstruct_piecewise_chebyshev(loaded), c1_audio.samples[:,0],
+                rtol=0, atol=1e-10,
+            )
+
+    def test_legacy_chebyshev_002_uses_endpoint_inclusive_mapping(self):
+        legacy = {
+            "schema_version": "chebyshev-audio/0.0.2",
+            "coefficients": np.array([0.0, 1.0]),
+            "sample_offsets": np.array([0, 3]),
+            "coefficient_offsets": np.array([0, 2]),
+            "segment_lengths": np.array([3]),
+            "degrees": np.array([1]),
+            "sample_count": 3,
+        }
+        np.testing.assert_allclose(
+            reconstruct_piecewise_chebyshev(legacy), [-1.0, 0.0, 1.0]
+        )
 
     def test_chebyshev_model_rejects_corrupt_offsets(self):
         audio = AudioData(np.linspace(-1, 1, 128), 8000)
