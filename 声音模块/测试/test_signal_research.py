@@ -97,6 +97,27 @@ class SignalResearchTests(unittest.TestCase):
         np.testing.assert_allclose(
             reconstruct_piecewise_chebyshev(legacy), [-1.0, 0.0, 1.0]
         )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "legacy-002.npz"
+            np.savez_compressed(
+                path,
+                schema_version=np.asarray("chebyshev-audio/0.0.2"),
+                coefficients=legacy["coefficients"],
+                sample_offsets=legacy["sample_offsets"],
+                coefficient_offsets=legacy["coefficient_offsets"],
+                segment_lengths=legacy["segment_lengths"],
+                degrees=legacy["degrees"],
+                sample_rate_hz=np.asarray(8000),
+                sample_count=np.asarray(3),
+                segment_seconds=np.asarray(3/8000),
+                requested_degree=np.asarray(1),
+                source_json=np.asarray("{}"),
+            )
+            loaded, _ = load_chebyshev_model(path)
+            self.assertEqual(loaded["coordinate_mapping"], "endpoint-inclusive")
+            np.testing.assert_allclose(
+                reconstruct_piecewise_chebyshev(loaded), [-1.0, 0.0, 1.0]
+            )
 
     def test_chebyshev_model_rejects_corrupt_offsets(self):
         audio = AudioData(np.linspace(-1, 1, 128), 8000)
