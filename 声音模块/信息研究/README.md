@@ -14,7 +14,7 @@
 - 新模型版本：`chebyshev-audio/0.0.3`，采用 cell-centered 坐标；旧版 `0.0.2` 继续按 endpoint-inclusive 坐标重建。
 - 输出：分段系数、样本边界、系数边界、各段实际长度和阶数。
 - 存取：`save_chebyshev_model` / `load_chebyshev_model`，NPZ 使用 `allow_pickle=False`。
-- 指标：RMSE、relative RMSE、最大绝对误差、SNR、源 RMS、残差 RMS、边界函数值/导数跳变、系数数、约束数、有效参数数、拟合/重建耗时。
+- 指标：RMSE、relative RMSE、最大绝对误差、SNR、源 RMS、残差 RMS、边界函数值/导数跳变、约束矩阵结构秩、最大约束残差、系数数、有效参数数、拟合/重建耗时。
 
 模型是分段参数近似，不保存逐样本残差。末段可能短于标准分段，使用其实际样本数和实际阶数。
 
