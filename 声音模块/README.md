@@ -53,7 +53,7 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`。GitHub Actions 当前 39 项测试中 37 项通过、2 项跳过。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`。GitHub Actions 当前 40 项测试中 38 项通过、2 项跳过。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
 
 研究命令示例（在声音模块目录执行）：
 
