@@ -2,11 +2,13 @@
 """实验三：Independent/C0/C1 多信号族可复现合成扫描。"""
 from __future__ import annotations
 
+import platform
 import tempfile
 from pathlib import Path
 from typing import Any, Iterable
 
 import numpy as np
+import scipy
 
 from 核心.数据模型 import AudioData
 from 核心.异常 import AudioValidationError
@@ -219,6 +221,11 @@ def run_synthetic_continuity_experiment(
     return {
         "experiment": "UDSR experiment 3: Independent vs C0 vs C1",
         "schema_version": "udsr-continuity-experiment/0.0.1",
+        "software": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "scipy": scipy.__version__,
+        },
         "sample_rate_hz": int(sample_rate),
         "duration_seconds": float(duration),
         "segment_seconds": list(segments),
