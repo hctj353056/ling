@@ -276,6 +276,25 @@ class SignalResearchTests(unittest.TestCase):
             self.assertTrue(np.isfinite(samples).all())
             self.assertTrue(info)
 
+    def test_multi_signal_experiment_cli(self):
+        project_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = Path(directory) / "experiment.json"
+            result = subprocess.run(
+                [sys.executable, str(project_root/"main.py"), "experiment-chebyshev",
+                 str(report_path), "--sample-rate", "4000", "--duration", "0.2",
+                 "--segment-seconds", "0.02", "--degrees", "3", "--seed", "123"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["case_count"], 6)
+            self.assertEqual(report["failure_count"], 0)
+            self.assertEqual(report["base_seed"], 123)
+            self.assertEqual(len(report["signal_families"]), 6)
+            for mode in ("independent", "C0", "C1"):
+                self.assertEqual(report["summary_by_mode"][mode]["successful_cases"], 6)
+
     def test_transient_detector_finds_synthetic_pulse_train(self):
         rate = 8000
         duration = 2.0
