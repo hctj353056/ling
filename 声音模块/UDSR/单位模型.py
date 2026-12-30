@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from ..核心.异常 import AudioValidationError
+from 核心.异常 import AudioValidationError
 
 
 支持的版本 = {"unit-sound/0.0.2", "unit-sound/0.0.3"}
