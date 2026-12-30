@@ -59,6 +59,8 @@ class SignalResearchTests(unittest.TestCase):
         self.assertEqual(c1_model["continuity"], "C1")
         self.assertEqual(c0_model["constraint_count"], len(c0_model["segment_lengths"])-1)
         self.assertEqual(c1_model["constraint_count"], 2*(len(c1_model["segment_lengths"])-1))
+        self.assertEqual(c1_model["constraint_rank"], c1_model["constraint_count"])
+        self.assertLess(c1_model["max_constraint_residual"], 1e-8)
         c0_jumps = continuity_errors(c0_model)
         c1_jumps = continuity_errors(c1_model)
         self.assertLess(c0_jumps["max_abs_value_jump"], 1e-8)
@@ -187,6 +189,10 @@ class SignalResearchTests(unittest.TestCase):
             for mode in ("independent", "C0", "C1"):
                 self.assertEqual(comparison_report["modes"][mode]["status"], "success")
                 self.assertGreater(comparison_report["modes"][mode]["model_bytes"], 0)
+                self.assertEqual(
+                    comparison_report["modes"][mode]["constraint_rank"],
+                    comparison_report["modes"][mode]["constraint_count"],
+                )
             self.assertLess(
                 comparison_report["modes"]["C1"]["metrics"]["max_abs_derivative_jump_per_second"],
                 1e-6,
