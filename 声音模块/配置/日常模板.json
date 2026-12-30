@@ -1,0 +1,13 @@
+{
+  "profile": "daily",
+  "sample_rate_hz": 48000,
+  "pcm_subtype": "PCM_24",
+  "internal_float_dtype": "float64",
+  "channels": "preserve_input",
+  "output_container": "WAV",
+  "notes": [
+    "44.1 kHz / 16-bit PCM 可作为兼容性基线。",
+    "48 kHz / 24-bit PCM 可作为高规格日常预设。",
+    "不得将内部 float64 计算精度等同于源音频精度。"
+  ]
+}

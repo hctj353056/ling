@@ -1,0 +1,14 @@
+{
+  "profile": "experiment",
+  "sample_rate_hz": null,
+  "pcm_subtype": "FLOAT",
+  "internal_float_dtype": "float64",
+  "channels": "preserve_input",
+  "output_container": "WAV",
+  "resource_limits_required": true,
+  "notes": [
+    "null 表示由实验显式指定，不代表无限采样率。",
+    "必须记录采样率、样本格式、声道、重采样方法及软件版本。",
+    "参数值较大不代表信息量必然更多。"
+  ]
+}
