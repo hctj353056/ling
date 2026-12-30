@@ -49,6 +49,7 @@
 - 每个候选独立写出 WAV，并在索引记录原始时间、截取边界、强度、谱通量、相邻候选间隔和实际 WAV 参数。
 - 可选拟合单位声音 JSON；单段拟合失败时保留 WAV 并记录错误，不中断整批提取。
 - 可选周期试听预览会重复最强候选片段，并记录限峰增益；它只是候选周期实验，不是节拍确认。
+- 片段拟合失败时保留 WAV，在索引中记录错误。
 
 ## CLI
 
@@ -60,6 +61,7 @@ python main.py fit-chebyshev input.wav model.npz --repair-candidates
 python main.py detect-transients input.wav transients.json --count 16
 python main.py extract-transients input.wav clips/ --count 16 --before 0.03 --after 0.4 --fit
 python main.py extract-transients input.wav clips/ --periodic-preview
+python main.py extract-transients input.wav clips/ --fit --encoding FLOAT
 ```
 
 `fit-chebyshev`、`detect-transients` 和 `extract-transients` 当前只接受单声道。多声道必须先显式转换。输出目录/文件不会覆盖已有内容，除非指定 `--overwrite`。
