@@ -19,7 +19,7 @@
 - `main.py convert`：格式转换命令；`main.py analyze`：基础元数据探测命令。
 - `测试/test_audio_data.py`：数据模型基础测试。
 - `UDSR/单位模型.py`、`UDSR/合成.py`、`UDSR/拟合.py`：unit-sound/0.0.3 参数模型、渲染与候选拟合。
-- `信息研究/切比雪夫.py`：分段切比雪夫拟合、模型存取与误差指标。
+- `信息研究/切比雪夫.py`：Independent/C0/C1 分段切比雪夫拟合、稀疏约束求解、模型存取与边界误差指标。
 - `信息研究/修复.py`：孤立异常点候选检测和拉格朗日替换建议，不自动决定采用。
 - `信息研究/瞬态.py`：STFT 正谱通量瞬态候选与周期估计。
 - `信息研究/提取.py`：候选片段裁剪、WAV 导出、索引、可选参数拟合和周期试听预览。
@@ -52,7 +52,7 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`detect-transients`、`extract-transients`。GitHub Actions 当前 33 项测试中 31 项通过、2 项跳过。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`detect-transients`、`extract-transients`。GitHub Actions 当前 35 项测试中 33 项通过、2 项跳过。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
 
 研究命令示例（在声音模块目录执行）：
 
