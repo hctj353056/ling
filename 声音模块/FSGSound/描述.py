@@ -119,6 +119,8 @@ def parse_fsg(xml_text: str) -> FSGDescription:
         raise AudioValidationError(f"<fsg> 存在未知属性：{sorted(unknown_root)}")
     if "时长" not in root.attrib or "素材" not in root.attrib:
         raise AudioValidationError("<fsg> 必须声明 素材 和 时长")
+    if not root.attrib["素材"].strip():
+        raise AudioValidationError("<fsg> 的素材路径不能为空")
     duration = parse_time(root.attrib["时长"])
     if duration <= 0:
         raise AudioValidationError("FSG 总时长必须大于 0")
@@ -135,7 +137,7 @@ def parse_fsg(xml_text: str) -> FSGDescription:
             )
         required = {"素材号", "声明"}
         if element.tag == "周期":
-            required |= {"结束", "间隔", "模式"}
+            required |= {"开始", "结束", "间隔", "模式"}
         missing = required - set(element.attrib)
         if missing:
             raise AudioValidationError(
