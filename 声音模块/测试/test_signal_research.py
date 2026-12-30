@@ -67,11 +67,14 @@ class SignalResearchTests(unittest.TestCase):
         self.assertTrue(np.isfinite(independent_metrics["relative_rmse"]))
         self.assertTrue(np.isfinite(c0_metrics["relative_rmse"]))
         self.assertTrue(np.isfinite(c1_metrics["relative_rmse"]))
+        self.assertGreater(c1_metrics["fit_seconds"], 0)
+        self.assertGreater(c1_metrics["reconstruction_seconds"], 0)
         self.assertEqual(independent.frames, c0_audio.frames)
         self.assertEqual(c0_audio.frames, c1_audio.frames)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "c1.npz"
-            save_chebyshev_model(path, c1_model)
+            saved = save_chebyshev_model(path, c1_model)
+            self.assertGreater(saved["bytes"], 0)
             loaded, _ = load_chebyshev_model(path)
             self.assertEqual(loaded["continuity"], "C1")
             np.testing.assert_allclose(
