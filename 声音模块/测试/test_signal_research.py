@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import numpy as np
+import soundfile as sf
 
 from 核心.数据模型 import AudioData
 from 核心.异常 import AudioIntegrityError
@@ -58,6 +62,36 @@ class SignalResearchTests(unittest.TestCase):
         self.assertLess(abs(cleaned[500]-baseline[500]), abs(original[500]-baseline[500]))
         np.testing.assert_array_equal(original, before)
         self.assertIn("adoption_policy", report)
+
+    def test_research_cli_commands(self):
+        rate = 8000
+        duration = 2.0
+        x = np.zeros(int(rate*duration), dtype=np.float64)
+        for onset in np.arange(0.2, 1.8, 0.25):
+            center = int(round(onset*rate))
+            width = np.arange(-12, 13)
+            x[center-12:center+13] += np.exp(-0.5*(width/3.0)**2)
+        project_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "pulse.wav"
+            model_path = Path(directory) / "fit.npz"
+            report_path = Path(directory) / "transients.json"
+            sf.write(source, x, rate, subtype="PCM_16")
+            fit = subprocess.run(
+                [sys.executable, str(project_root/"main.py"), "fit-chebyshev",
+                 str(source), str(model_path), "--segment-seconds", "0.01", "--degree", "5"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(fit.returncode, 0, fit.stderr)
+            self.assertTrue(model_path.is_file())
+            detect = subprocess.run(
+                [sys.executable, str(project_root/"main.py"), "detect-transients",
+                 str(source), str(report_path), "--count", "8"],
+                cwd=project_root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(detect.returncode, 0, detect.stderr)
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertGreaterEqual(report["candidate_count"], 3)
 
     def test_transient_detector_finds_synthetic_pulse_train(self):
         rate = 8000
