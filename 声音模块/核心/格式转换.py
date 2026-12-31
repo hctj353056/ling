@@ -55,6 +55,21 @@ def _声道映射(samples: np.ndarray, target_channels: int) -> tuple[np.ndarray
     )
 
 
+
+def resample_audio_samples(
+    samples: np.ndarray, input_rate: int, output_rate: int
+) -> np.ndarray:
+    """使用 polyphase FIR 重采样；返回 float64，不执行归一化或限幅。"""
+    return _重采样(samples, input_rate, output_rate)
+
+
+def map_audio_channels(
+    samples: np.ndarray, target_channels: int
+) -> tuple[np.ndarray, str]:
+    """显式映射声道：保留、单声道复制或多声道平均下混。"""
+    return _声道映射(samples, target_channels)
+
+
 def _lossy_status(codec: str | None) -> str:
     value = (codec or "").lower()
     if any(token in value for token in 有损编码标记):
@@ -126,10 +141,10 @@ def convert_audio(
         raise AudioValidationError("目标采样率必须大于 0")
     samples = audio.samples
     if target_rate != original_rate:
-        samples = _重采样(samples, original_rate, target_rate)
+        samples = resample_audio_samples(samples, original_rate, target_rate)
     channel_action = "preserved"
     if channels is not None:
-        samples, channel_action = _声道映射(samples, int(channels))
+        samples, channel_action = map_audio_channels(samples, int(channels))
 
     converted = AudioData(
         samples=samples,
