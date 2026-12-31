@@ -2,8 +2,6 @@
 """格式转换接口：显式重采样/声道映射，不自动限幅或恢复有损信息。"""
 from __future__ import annotations
 
-import shutil
-import subprocess
 import tempfile
 from math import gcd
 from pathlib import Path
@@ -12,6 +10,12 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
+
+from 媒体引擎 import (
+    ExternalToolError, ExternalToolNotFoundError,
+    ExternalToolProcessError, ExternalToolTimeoutError,
+    find_executable, run_command,
+)
 
 from .数据模型 import AudioData
 from .异常 import AudioEncodeError, AudioUnsupportedError, AudioValidationError
@@ -63,7 +67,7 @@ def _lossy_status(codec: str | None) -> str:
 def _write_lossy_ffmpeg(
     output: Path, audio: AudioData, encoder: str, bitrate: str, overwrite: bool
 ) -> dict[str, Any]:
-    if shutil.which("ffmpeg") is None:
+    if find_executable("ffmpeg") is None:
         raise AudioUnsupportedError("输出该格式需要 FFmpeg，但当前环境不可用")
     peak = float(np.max(np.abs(audio.samples)))
     if peak > 1.0:
@@ -84,14 +88,15 @@ def _write_lossy_ffmpeg(
             "-c:a", encoder, "-b:a", bitrate, str(output),
         ]
         try:
-            subprocess.run(command, check=True, capture_output=True, timeout=180)
-        except FileNotFoundError as exc:
+            run_command(command, timeout=180)
+        except ExternalToolNotFoundError as exc:
             raise AudioUnsupportedError("未找到 FFmpeg") from exc
-        except subprocess.CalledProcessError as exc:
-            detail = (exc.stderr or b"").decode("utf-8", errors="replace")
-            raise AudioEncodeError(detail[-2000:] or "FFmpeg 编码失败") from exc
-        except subprocess.TimeoutExpired as exc:
+        except ExternalToolProcessError as exc:
+            raise AudioEncodeError(str(exc) or "FFmpeg 编码失败") from exc
+        except ExternalToolTimeoutError as exc:
             raise AudioEncodeError("FFmpeg 编码超时") from exc
+        except ExternalToolError as exc:
+            raise AudioEncodeError(f"FFmpeg 编码失败：{exc}") from exc
     return probe_audio(output)
 
 
