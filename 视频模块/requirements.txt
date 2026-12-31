@@ -1,0 +1,1 @@
+-r ../资源体系/requirements.txt
