@@ -222,5 +222,56 @@ class FSGSoundTests(unittest.TestCase):
 
 
 
+    def test_mixer_supports_explicit_polyphase_resampling(self):
+        xml = '''<fsg 索引表="本地:素材索引.xml" 时长="2s">
+          <素材 素材号="1" 声明="1s"/>
+          <素材 素材号="2" 声明="1s" 开始="1s"/>
+        </fsg>'''
+        first = AudioData(
+            np.linspace(-0.2, 0.2, 10, dtype=np.float64).reshape(-1, 1), 10
+        )
+        second = AudioData(
+            np.linspace(0.3, 0.5, 20, dtype=np.float64).reshape(-1, 1), 20
+        )
+        plan = compile_timeline(parse_fsg(xml), {1: first, 2: second})
+        with self.assertRaises(AudioValidationError):
+            mix_timeline(plan, {1: first, 2: second})
+        mixed = mix_timeline(
+            plan, {1: first, 2: second}, sample_rate_hz=20
+        )
+        self.assertEqual(mixed.sample_rate_hz, 20)
+        self.assertEqual(mixed.frames, 40)
+        self.assertTrue(mixed.metadata["resampling"])
+        from 核心.格式转换 import resample_audio_samples
+        expected = resample_audio_samples(first.samples, 10, 20)
+        np.testing.assert_allclose(mixed.samples[:20], expected)
+        np.testing.assert_allclose(mixed.samples[20:], second.samples)
+
+    def test_mixer_supports_explicit_channel_mapping(self):
+        xml = '''<fsg 索引表="本地:素材索引.xml" 时长="2s">
+          <素材 素材号="1" 声明="1s"/>
+          <素材 素材号="2" 声明="1s" 开始="1s"/>
+        </fsg>'''
+        mono = AudioData(np.full((10, 1), 0.2, dtype=np.float32), 10)
+        stereo = AudioData(
+            np.column_stack([
+                np.full(10, 0.1, dtype=np.float32),
+                np.full(10, 0.3, dtype=np.float32),
+            ]),
+            10,
+        )
+        plan = compile_timeline(parse_fsg(xml), {1: mono, 2: stereo})
+        with self.assertRaises(AudioValidationError):
+            mix_timeline(plan, {1: mono, 2: stereo})
+        mixed = mix_timeline(
+            plan, {1: mono, 2: stereo}, channels=2
+        )
+        self.assertEqual(mixed.channels, 2)
+        np.testing.assert_allclose(mixed.samples[:10], 0.2)
+        np.testing.assert_allclose(mixed.samples[10:], stereo.samples)
+        self.assertEqual(mixed.metadata["channel_mapping"][1], "mono_duplicate")
+
+
+
 if __name__ == "__main__":
     unittest.main()
