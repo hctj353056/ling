@@ -1,2 +1,3 @@
 defusedxml>=0.7.1,<1
 microsoft-antissrf==1.0.0
+filetype==1.2.0
