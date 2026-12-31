@@ -88,6 +88,16 @@ class MediaProbeTests(unittest.TestCase):
         self.assertEqual(audio.channel_layout, "stereo")
         self.assertIsNone(audio.average_frame_rate)
 
+    def test_count_frames_option_parses_decoded_frame_count(self):
+        payload = self.payload()
+        payload["streams"][0]["nb_read_frames"] = "30"
+        require_patch, run_patch = self.run_mock(payload)
+        with require_patch, run_patch as mocked_run:
+            info = probe_media(self.path, count_frames=True)
+        self.assertEqual(info.first_stream("video").frame_count, 30)
+        command = mocked_run.call_args.args[0]
+        self.assertIn("-count_frames", command)
+
     def test_duration_ts_and_time_base_take_precedence_over_decimal_duration(self):
         payload = {
             "streams": [{
