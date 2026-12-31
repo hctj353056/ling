@@ -33,9 +33,11 @@ class RenderResult:
     ffmpeg_license_kind: str
 
 
-def _validate_rendered_file(path: Path, plan, prepared: PreparedFSGVideo):
+def _validate_rendered_file(
+    path: Path, plan, prepared: PreparedFSGVideo, timeout: float | None,
+):
     try:
-        info = probe_media(path, count_frames=True)
+        info = probe_media(path, count_frames=True, timeout=timeout)
     except MediaProbeError as exc:
         raise FSGVideoRenderError(f"无法探测渲染成品：{exc}") from exc
 
@@ -157,7 +159,7 @@ def render_fsgvideo(
 
             if not temporary_output.is_file() or temporary_output.stat().st_size <= 0:
                 raise FSGVideoRenderError("FFmpeg 未生成有效的临时 MP4 文件")
-            _validate_rendered_file(temporary_output, plan, prepared)
+            _validate_rendered_file(temporary_output, plan, prepared, timeout)
             size_bytes = temporary_output.stat().st_size
 
             try:
