@@ -9,6 +9,7 @@ from unittest.mock import patch
 from 媒体引擎 import (
     ExternalToolProcessError, FFmpegCapabilities,
 )
+from FSGVideo.渲染执行 import _atomic_rename_no_replace
 from FSGVideo import (
     FSGVideoRenderError, compile_fsgvideo,
     prepare_fsgvideo_assets, render_fsgvideo,
@@ -46,6 +47,24 @@ class RenderExecutionSafetyTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_atomic_no_replace_publication_moves_complete_file(self):
+        source = self.root / "complete.tmp"
+        target = self.root / "complete.mp4"
+        source.write_bytes(b"complete data")
+        method = _atomic_rename_no_replace(source, target)
+        self.assertIn(method, {"renameat2_noreplace", "hardlink_noreplace", "rename"})
+        self.assertEqual(target.read_bytes(), b"complete data")
+
+    def test_atomic_no_replace_never_replaces_existing_target(self):
+        source = self.root / "new.tmp"
+        target = self.root / "existing.mp4"
+        source.write_bytes(b"new data")
+        target.write_bytes(b"existing data")
+        with self.assertRaises(FileExistsError):
+            _atomic_rename_no_replace(source, target)
+        self.assertEqual(target.read_bytes(), b"existing data")
+        self.assertEqual(source.read_bytes(), b"new data")
 
     def test_failed_ffmpeg_does_not_publish_partial_output(self):
         target = self.root / "failed.mp4"
