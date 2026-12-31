@@ -39,15 +39,16 @@ class CompiledFSGVideo:
 
 
 def _validate_media_type(resource_id: int, expected_type: str, media_type: str | None):
-    if not media_type:
-        return
-    normalized = media_type.split(";", 1)[0].strip().lower()
     if expected_type == "document":
+        normalized = (media_type or "").split(";", 1)[0].strip().lower()
         if normalized != FSGSVG_MEDIA_TYPE:
             raise FSGVideoResourceError(
                 f"矢量场景资源 {resource_id} 的媒体类型必须为 {FSGSVG_MEDIA_TYPE}"
             )
         return
+    if not media_type:
+        return
+    normalized = media_type.split(";", 1)[0].strip().lower()
     if not normalized.startswith(expected_type + "/"):
         raise FSGVideoResourceError(
             f"资源 {resource_id} 声明媒体类型 {normalized!r}，"
