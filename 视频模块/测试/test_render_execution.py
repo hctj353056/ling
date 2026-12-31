@@ -76,7 +76,7 @@ class RenderExecutionSafetyTests(unittest.TestCase):
             ), patch(
                 "FSGVideo.渲染执行.os.link", side_effect=OSError("Operation not permitted")
             ):
-                with self.assertRaisesRegex(FSGVideoRenderError, "Termux")
+                with self.assertRaisesRegex(FSGVideoRenderError, "Termux"):
                     render_fsgvideo(prepared, (), self.capabilities, target)
         self.assertFalse(target.exists())
         self.assertEqual(
