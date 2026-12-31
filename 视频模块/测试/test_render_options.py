@@ -2,7 +2,8 @@
 """FSGVideo MP4 输出选项与 FFmpeg 能力预检测试。"""
 import unittest
 
-from 媒体引擎 import (\n    FFmpegCapabilities, FFmpegCapabilityError, find_executable,\n    query_ffmpeg_capabilities,\n)
+from 媒体引擎 import (
+    FFmpegCapabilities, FFmpegCapabilityError, find_executable,\n    query_ffmpeg_capabilities,\n)
 from FSGVideo import RenderOptions
 
 
