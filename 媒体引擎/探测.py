@@ -44,6 +44,7 @@ class MediaStreamInfo:
     channels: int | None
     average_frame_rate: Fraction | None
     nominal_frame_rate: Fraction | None
+    channel_layout: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,6 +137,10 @@ def _parse_stream(raw_stream: dict, fallback_index: int) -> MediaStreamInfo:
         ),
         nominal_frame_rate=_optional_fraction(
             raw_stream.get("r_frame_rate"), "r_frame_rate"
+        ),
+        channel_layout=(
+            raw_stream.get("channel_layout")
+            if isinstance(raw_stream.get("channel_layout"), str) else None
         ),
     )
 
