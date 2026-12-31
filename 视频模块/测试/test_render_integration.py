@@ -175,7 +175,59 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             self.assertIsNotNone(video_stream.duration_ts)
             self.assertIsNotNone(video_stream.time_base)
             self.assertLess(abs(audio_onset - 1.0), 0.05)
+            # H.264 B-frame 会使 packet PTS 按解码顺序重排；DTS 仍须递增。
+            self.assertTrue(any(b < a for a, b in zip(video_pts, video_pts[1:])))
 
+
+
+    def test_fractional_frame_rate_and_truncated_audio_boundary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video_path = root / "video.mp4"
+            audio_path = root / "audio.wav"
+            output_path = root / "fractional.mp4"
+            run_command([
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i", "testsrc=size=320x240:rate=30:duration=2",
+                "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", video_path,
+            ], timeout=60)
+            run_command([
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i",
+                "sine=frequency=440:sample_rate=44100:duration=2",
+                "-c:a", "pcm_s16le", audio_path,
+            ], timeout=60)
+            (root / "assets.xml").write_text(
+                '<资源索引 版本="0.1">'
+                '<资源 编号="1" 类型="video" 地址="本地:video.mp4" 媒体类型="video/mp4"/>'
+                '<资源 编号="2" 类型="audio" 地址="本地:audio.wav" 媒体类型="audio/wav"/>'
+                '</资源索引>', encoding="utf-8")
+            description = (
+                '<fsgvideo 版本="0.1" 索引表="本地:assets.xml" '
+                '宽="640" 高="480" 帧率="30000/1001fps" 音频采样率="44100Hz" '
+                '时长="1s" 背景="#000000">'
+                '<轨道 编号="画面" 类型="视觉" 顺序="0">'
+                '<视频 素材号="1" 源开始="0s" 源结束="2s" 开始="0s" 顺序="0"/>'
+                '</轨道>'
+                '<轨道 编号="声音" 类型="音频" 顺序="0">'
+                '<音频 素材号="2" 源开始="0s" 源结束="2s" 开始="750ms" 顺序="0"/>'
+                '</轨道></fsgvideo>')
+            compiled = compile_fsgvideo(description, root / "project.fsgvideo")
+            probes = validate_fsgvideo_sources(compiled)
+            capabilities = query_ffmpeg_capabilities()
+            with prepare_fsgvideo_assets(compiled) as prepared:
+                result = render_fsgvideo(
+                    prepared, probes, capabilities, output_path)
+            # 1 秒按 30000/1001fps 向上量化为 30 帧，即 1.001 秒。
+            self.assertEqual(result.frame_count, 30)
+            self.assertEqual(result.audio_sample_count, 44145)
+            info = probe_media(output_path, count_frames=True)
+            video = info.first_stream("video")
+            audio = info.first_stream("audio")
+            self.assertEqual(video.frame_count, 30)
+            self.assertEqual(video.average_frame_rate, __import__("fractions").Fraction(30000, 1001))
+            self.assertEqual(audio.sample_rate_hz, 44100)
+            self.assertLess(abs(float(video.duration) - 1.001), 1 / 30)
 
 
     def test_video_only_render_omits_audio_stream(self):
