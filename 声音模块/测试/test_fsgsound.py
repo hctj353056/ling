@@ -7,6 +7,8 @@ import numpy as np
 from 核心.数据模型 import AudioData
 from 核心.异常 import AudioValidationError
 from FSGSound.描述 import compile_timeline, parse_fsg, parse_time
+from FSGSound.渲染 import mix_timeline, render_timeline
+from 核心.读写 import read_audio
 
 
 class FSGSoundTests(unittest.TestCase):
@@ -123,6 +125,101 @@ class FSGSoundTests(unittest.TestCase):
         audio = AudioData(np.zeros((10, 1), dtype=np.float32), 10)
         with self.assertRaises(AudioValidationError):
             compile_timeline(parse_fsg(xml), {1: audio})
+
+
+    def test_mix_timeline_places_audio_and_preserves_silence(self):
+        xml = '''<fsg 索引表="本地:素材索引.xml" 时长="2s">
+          <素材 素材号="1" 声明="1s" 开始="0.5s" 响度="2"/>
+        </fsg>'''
+        audio = AudioData(np.full((10, 1), 0.1, dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {1: audio})
+        mixed = mix_timeline(plan, {1: audio})
+        self.assertEqual(mixed.samples.shape, (20, 1))
+        np.testing.assert_allclose(mixed.samples[:5], 0.0)
+        np.testing.assert_allclose(mixed.samples[5:15], 0.2)
+        np.testing.assert_allclose(mixed.samples[15:], 0.0)
+
+    def test_overlapping_events_are_linearly_summed(self):
+        xml = '''<fsg 索引表="本地:素材索引.xml" 时长="2s">
+          <素材 素材号="1" 声明="1s" 开始="0" 响度="0.5"/>
+          <素材 素材号="1" 声明="1s" 开始="0.5s" 响度="0.5"/>
+        </fsg>'''
+        audio = AudioData(np.full((10, 1), 0.25, dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {1: audio})
+        mixed = mix_timeline(plan, {1: audio})
+        np.testing.assert_allclose(mixed.samples[:5], 0.125)
+        np.testing.assert_allclose(mixed.samples[5:10], 0.25)
+        np.testing.assert_allclose(mixed.samples[10:15], 0.125)
+        np.testing.assert_allclose(mixed.samples[15:], 0.0)
+
+    def test_mixer_truncates_at_output_sample_grid(self):
+        xml = '''<fsg 索引表="本地:素材索引.xml" 时长="0.95s">
+          <素材 素材号="1" 声明="1s" 开始="0.01s"/>
+        </fsg>'''
+        audio = AudioData(np.full((10, 1), 0.25, dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {1: audio})
+        mixed = mix_timeline(plan, {1: audio})
+        self.assertEqual(mixed.frames, 10)
+        self.assertEqual(float(mixed.samples[0, 0]), 0.0)
+        np.testing.assert_allclose(mixed.samples[1:], 0.25)
+
+    def test_mixer_rejects_mixed_sample_rates_and_channels(self):
+        xml = '''<fsg 索引表="本地:素材索引.xml" 时长="2s">
+          <素材 素材号="1" 声明="1s"/>
+          <素材 素材号="2" 声明="1s" 开始="1s"/>
+        </fsg>'''
+        plan = parse_fsg(xml)
+        rate_assets = {
+            1: AudioData(np.zeros((10, 1), dtype=np.float32), 10),
+            2: AudioData(np.zeros((20, 1), dtype=np.float32), 20),
+        }
+        rate_plan = compile_timeline(plan, rate_assets)
+        with self.assertRaises(AudioValidationError):
+            mix_timeline(rate_plan, rate_assets)
+
+        channel_assets = {
+            1: AudioData(np.zeros((10, 1), dtype=np.float32), 10),
+            2: AudioData(np.zeros((10, 2), dtype=np.float32), 10),
+        }
+        channel_plan = compile_timeline(plan, channel_assets)
+        with self.assertRaises(AudioValidationError):
+            mix_timeline(channel_plan, channel_assets)
+
+    def test_render_timeline_writes_float_wav_and_refuses_overwrite(self):
+        import tempfile
+        from pathlib import Path
+
+        xml = '<fsg 索引表="本地:素材索引.xml" 时长="1s"><素材 素材号="1" 声明="1s"/></fsg>'
+        audio = AudioData(np.full((10, 1), 0.25, dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {1: audio})
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "render.wav"
+            result = render_timeline(plan, {1: audio}, output, encoding="FLOAT")
+            self.assertEqual(result["frames"], 10)
+            reread = read_audio(output)
+            self.assertEqual(reread.sample_rate_hz, 10)
+            self.assertEqual(reread.channels, 1)
+            self.assertEqual(reread.frames, 10)
+            np.testing.assert_allclose(reread.samples, 0.25)
+            with self.assertRaises(FileExistsError):
+                render_timeline(plan, {1: audio}, output, encoding="FLOAT")
+
+    def test_pcm_output_rejects_over_range_mix_without_limiting(self):
+        import tempfile
+        from pathlib import Path
+
+        xml = '''<fsg 索引表="本地:素材索引.xml" 时长="1s">
+          <素材 素材号="1" 声明="1s"/>
+          <素材 素材号="1" 声明="1s"/>
+        </fsg>'''
+        audio = AudioData(np.full((10, 1), 0.75, dtype=np.float32), 10)
+        plan = compile_timeline(parse_fsg(xml), {1: audio})
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "clipped.wav"
+            with self.assertRaises(AudioValidationError):
+                render_timeline(plan, {1: audio}, output, encoding="PCM_16")
+            self.assertFalse(output.exists())
+
 
 
 if __name__ == "__main__":
