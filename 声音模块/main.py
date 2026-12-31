@@ -23,6 +23,7 @@ from 信息研究.实验三 import run_synthetic_continuity_experiment
 from UDSR.单位模型 import load_element, save_element
 from UDSR.拟合 import fit_element
 from UDSR.合成 import render_element
+from FSGSound import render_fsg
 
 COMMANDS = {
     "convert": "转换音频格式（已实现）",
@@ -38,6 +39,7 @@ COMMANDS = {
     "experiment-chebyshev": "运行多信号族 Independent/C0/C1 合成扫描（已实现）",
     "detect-transients": "检测强瞬态候选并保存分析报告（已实现）",
     "extract-transients": "截取瞬态候选片段并生成索引（已实现）",
+    "render-fsg": "执行 FSGSound 时间轴混音并输出 WAV（已实现）",
 }
 
 
@@ -94,6 +96,9 @@ def build_parser():
             sub.add_argument("--count", type=int, default=16, help="返回最强候选数量")
             sub.add_argument("--min-spacing", type=float, default=0.12, help="候选最小间隔（秒）")
             sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有 JSON")
+        elif name == "render-fsg":
+            sub.add_argument("--encoding", default="PCM_16", help="WAV 编码：PCM_16、PCM_24 或 FLOAT")
+            sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有 WAV")
         elif name == "extract-transients":
             sub.add_argument("--count", type=int, default=16)
             sub.add_argument("--min-spacing", type=float, default=0.12)
@@ -126,6 +131,12 @@ def main():
             )
         elif args.command == "analyze":
             result = probe_audio(args.input)
+        elif args.command == "render-fsg":
+            xml_text = Path(args.input).read_text(encoding="utf-8")
+            result = render_fsg(
+                xml_text, args.input, args.output,
+                encoding=args.encoding, overwrite=args.overwrite,
+            )
         elif args.command == "unit-fit":
             audio = read_audio(args.input, args.start, args.duration)
             models = ("sinusoidal", "sweep", "noise") if args.model == "auto" else (args.model,)
