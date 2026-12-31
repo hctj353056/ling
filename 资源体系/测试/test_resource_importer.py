@@ -54,6 +54,49 @@ class ResourceImporterTests(unittest.TestCase):
         self.assertEqual(report.status, "imported")
         self.assertTrue(report.retrieved_at.endswith("+00:00"))
 
+    def test_end_to_end_secure_stream_transfer_into_importer(self):
+        class Response:
+            status_code = 200
+            headers = {"Content-Type": "image/png", "Content-Length": str(len(_PNG))}
+            def __init__(self):
+                self.closed = False
+            def iter_content(self, chunk_size):
+                yield _PNG[:8]
+                yield _PNG[8:]
+            def close(self):
+                self.closed = True
+
+        class Session:
+            def __init__(self):
+                self.response = Response()
+                self.trust_env = False
+                self.headers = {}
+                self.closed = False
+            def get(self, url, **kwargs):
+                self.url = url
+                self.kwargs = kwargs
+                return self.response
+            def close(self):
+                self.closed = True
+
+        session = Session()
+        with patch("资源体系.网络._new_secure_session", return_value=session):
+            report = self.importer.import_url(
+                "https://example.com/picture.png", "assets/e2e.png", expected_type="image"
+            )
+        self.assertEqual((self.root / "assets/e2e.png").read_bytes(), _PNG)
+        self.assertEqual(report.sha256, hashlib.sha256(_PNG).hexdigest())
+        self.assertTrue(session.response.closed)
+        self.assertTrue(session.closed)
+        self.assertFalse(session.kwargs["allow_redirects"])
+
+    def test_atomic_publish_race_does_not_overwrite(self):
+        with patch("资源体系.导入.stream_url_to", side_effect=self.fake_transfer()):
+            with patch("资源体系.导入.os.link", side_effect=FileExistsError("raced")):
+                with self.assertRaises(ResourceConflictError):
+                    self.importer.import_url("https://example.com/file", "assets/race.png")
+        self.assertEqual(list((self.root / "assets").iterdir()), [])
+
     def test_final_url_is_recorded(self):
         with patch(
             "资源体系.导入.stream_url_to",
