@@ -123,7 +123,7 @@ def query_ffmpeg_capabilities(
     encoder_text = output_text(encoder_result)
     muxer_text = output_text(muxer_result)
     filter_text = output_text(filter_result)
-    version_lines = version_text.splitlines()
+    version_lines = [line for line in version_text.splitlines() if line.strip()]
     if not version_lines or not version_lines[0].startswith("ffmpeg version "):
         raise FFmpegError("FFmpeg -version 输出格式无法识别")
     configuration = next(
