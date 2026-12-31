@@ -74,6 +74,8 @@ class FSGSVGDocument:
     index_address: str
     svg_root: object
     image_ids: tuple[int, ...]
+    canvas_width: float
+    canvas_height: float
 
 
 def _local_name(tag: str) -> str:
@@ -234,6 +236,14 @@ def _validate_svg_tree(svg_root) -> tuple[int, ...]:
             if identifier in seen_ids:
                 raise FSGSVGError(f"SVG id 重复：{identifier}")
             seen_ids.add(identifier)
+        required = {
+            "rect": {"width", "height"}, "circle": {"r"},
+            "ellipse": {"rx", "ry"}, "line": {"x1", "y1", "x2", "y2"},
+            "polyline": {"points"}, "polygon": {"points"}, "path": {"d"},
+            "image": {"素材号", "width", "height"},
+        }.get(tag, set())
+        if required - set(element.attrib):
+            raise FSGSVGError(f"{tag} 缺少必需属性：{sorted(required - set(element.attrib))}")
         if tag == "image":
             raw_id = element.attrib.get("素材号")
             if raw_id is None:
@@ -297,8 +307,12 @@ def parse_fsgsvg(xml_text: str) -> FSGSVGDocument:
     if root[0].tail and root[0].tail.strip():
         raise FSGSVGError("fsgsvg 根节点不允许包含额外文本")
     image_ids = _validate_svg_tree(svg_root)
+    canvas_width = _length(svg_root.attrib["width"], "svg width", positive=True)
+    canvas_height = _length(svg_root.attrib["height"], "svg height", positive=True)
     return FSGSVGDocument(
         index_address=root.attrib["索引表"],
         svg_root=svg_root,
         image_ids=image_ids,
+        canvas_width=canvas_width,
+        canvas_height=canvas_height,
     )
