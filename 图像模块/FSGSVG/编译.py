@@ -6,7 +6,7 @@ import base64
 from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
-import re
+import math
 import xml.etree.ElementTree as StdET
 from pathlib import Path
 
@@ -31,7 +31,6 @@ _ALLOWED_IMAGE_MIME = {
     "image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp",
 }
 _MIME_ALIAS = {"image/jpg": "image/jpeg"}
-_DATA_URI_RE = re.compile(r"^data:image/[a-z0-9.+-]+;base64,")
 
 
 @dataclass(frozen=True)
@@ -40,6 +39,8 @@ class CompiledFSGSVG:
     svg_text: str
     resource_ids: tuple[int, ...]
     resource_mime_types: tuple[tuple[int, str], ...]
+    canvas_width: float
+    canvas_height: float
 
 
 def _read_local_image(locator, record, max_bytes: int) -> bytes:
@@ -107,8 +108,8 @@ def compile_fsgsvg(
     """解析 FSGSVG，读取索引图像并生成无外链的标准 SVG XML。"""
     if (isinstance(max_total_image_bytes, bool)
             or not isinstance(max_total_image_bytes, int)
-            or max_total_image_bytes <= 0):
-        raise ValueError("max_total_image_bytes 必须是正整数")
+            or not 1 <= max_total_image_bytes <= MAX_TOTAL_IMAGE_BYTES):
+        raise ValueError(f"max_total_image_bytes 必须在 1 至 {MAX_TOTAL_IMAGE_BYTES} 之间")
     document: FSGSVGDocument = parse_fsgsvg(xml_text)
     try:
         base = Path(description_path).parent.resolve(strict=True)
@@ -151,6 +152,8 @@ def compile_fsgsvg(
         svg_text=svg_text,
         resource_ids=document.image_ids,
         resource_mime_types=tuple(sorted(mime_by_id.items())),
+        canvas_width=document.canvas_width,
+        canvas_height=document.canvas_height,
     )
 
 
@@ -171,8 +174,20 @@ def render_fsgsvg(
             raise FSGSVGSecurityError(
                 f"渲染 {name} 必须是 1 至 {MAX_CANVAS_DIMENSION} 的整数"
             )
-    if width is not None and height is not None and width * height > MAX_CANVAS_PIXELS:
-        raise FSGSVGSecurityError("渲染目标总像素数超过上限")
+    if width is not None and height is not None:
+        output_width, output_height = width, height
+    elif width is not None:
+        output_width = width
+        output_height = max(1, math.ceil(compiled.canvas_height * width / compiled.canvas_width))
+    elif height is not None:
+        output_height = height
+        output_width = max(1, math.ceil(compiled.canvas_width * height / compiled.canvas_height))
+    else:
+        output_width = math.ceil(compiled.canvas_width)
+        output_height = math.ceil(compiled.canvas_height)
+    if (output_width > MAX_CANVAS_DIMENSION or output_height > MAX_CANVAS_DIMENSION
+            or output_width * output_height > MAX_CANVAS_PIXELS):
+        raise FSGSVGSecurityError("渲染目标尺寸或总像素数超过上限")
     try:
         import resvg_py
     except ImportError as exc:
