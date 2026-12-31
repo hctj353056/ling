@@ -49,7 +49,7 @@ class FSGSoundTests(unittest.TestCase):
 
     def test_period_after_playback_end_then_interval(self):
         xml = '''
-        <fsg 素材="." 时长="20s">
+        <fsg 索引表="本地:素材索引.xml" 时长="20s">
           <周期 素材号="2" 声明="2s" 取样开始="0" 取样结束="2s"
                 开始="1s" 结束="10s" 间隔="3s" 模式="播放结束后"/>
         </fsg>
@@ -63,7 +63,7 @@ class FSGSoundTests(unittest.TestCase):
 
     def test_period_fixed_start_interval_can_overlap_and_cut_at_total_duration(self):
         xml = '''
-        <fsg 素材="." 时长="7s">
+        <fsg 索引表="本地:素材索引.xml" 时长="7s">
           <周期 素材号="3" 声明="3s" 取样开始="0" 取样结束="3s"
                 开始="1s" 结束="9s" 间隔="1s" 模式="固定播放间隔"/>
         </fsg>
@@ -77,13 +77,13 @@ class FSGSoundTests(unittest.TestCase):
         self.assertEqual(plan.events[-1].audible_duration, Decimal("1"))
 
     def test_declared_duration_must_match_actual_within_one_sample(self):
-        xml = '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s"/></fsg>'
+        xml = '<fsg 索引表="本地:素材索引.xml" 时长="5s"><素材 素材号="1" 声明="3s"/></fsg>'
         audio = AudioData(np.zeros((27, 1), dtype=np.float32), 10)
         with self.assertRaises(AudioValidationError):
             compile_timeline(parse_fsg(xml), {1: audio})
 
     def test_declared_duration_within_one_sample_is_accepted(self):
-        xml = '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s"/></fsg>'
+        xml = '<fsg 索引表="本地:素材索引.xml" 时长="5s"><素材 素材号="1" 声明="3s"/></fsg>'
         audio = AudioData(np.zeros((29, 1), dtype=np.float32), 10)
         plan = compile_timeline(parse_fsg(xml), {1: audio})
         self.assertEqual(plan.events[0].source_end_frame, 29)
@@ -91,10 +91,10 @@ class FSGSoundTests(unittest.TestCase):
 
     def test_invalid_trim_range_and_cycle_mode_are_rejected(self):
         invalid = [
-            '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s" 取样开始="2s" 取样结束="1s"/></fsg>',
-            '<fsg 素材="." 时长="5s"><周期 素材号="1" 声明="3s" 开始="0" 结束="4s" 间隔="1s" 模式="循环"/></fsg>',
-            '<fsg 素材="." 时长="5s"><周期 素材号="1" 声明="3s" 结束="4s" 间隔="1s" 模式="播放结束后"/></fsg>',
-            '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="3s"><嵌套/></素材></fsg>',
+            '<fsg 索引表="本地:素材索引.xml" 时长="5s"><素材 素材号="1" 声明="3s" 取样开始="2s" 取样结束="1s"/></fsg>',
+            '<fsg 索引表="本地:素材索引.xml" 时长="5s"><周期 素材号="1" 声明="3s" 开始="0" 结束="4s" 间隔="1s" 模式="循环"/></fsg>',
+            '<fsg 索引表="本地:素材索引.xml" 时长="5s"><周期 素材号="1" 声明="3s" 结束="4s" 间隔="1s" 模式="播放结束后"/></fsg>',
+            '<fsg 索引表="本地:素材索引.xml" 时长="5s"><素材 素材号="1" 声明="3s"><嵌套/></素材></fsg>',
         ]
         for xml in invalid:
             with self.subTest(xml=xml), self.assertRaises(AudioValidationError):
@@ -115,7 +115,7 @@ class FSGSoundTests(unittest.TestCase):
 
     def test_period_event_count_is_bounded(self):
         xml = '''
-        <fsg 素材="." 时长="1000000s">
+        <fsg 索引表="本地:素材索引.xml" 时长="1000000s">
           <周期 素材号="1" 声明="1s" 开始="0" 结束="1000000s"
                 间隔="0.001s" 模式="固定播放间隔"/>
         </fsg>
