@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from 媒体引擎 import FFmpegCapabilities, FFmpegCapabilityError
+from 媒体引擎 import FFmpegCapabilities
 
 
 _PRESETS = frozenset({
