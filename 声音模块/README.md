@@ -34,7 +34,7 @@
 
 ## FSGSound 时间轴描述语言（第一版基础实现）
 
-`FSGSound/规范.md` 记录声明式时间轴格式。当前 `FSGSound/描述.py` 提供 `parse_fsg()` 和 `compile_timeline()`：声明素材完整时长、素材内部取样区间、成品播放位置、周期调度，并输出播放事件与静音区间。示例与边界见规范文件。当前 `compile_fsg(xml_text, description_path)` 会读取根节点声明的本地统一资源索引，按数字编号加载本地/HTTP(S) 音频并调用现有读写层解码；`load_fsg_assets()` 可单独使用。网络素材只临时下载用于解码，不会持久化或改写索引。时间轴仍只生成计划，不执行混音或写出 WAV。测试位于 `测试/test_fsgsound.py` 和 `测试/test_fsgsound_resources.py`。
+`FSGSound/规范.md` 记录声明式时间轴格式。当前 `FSGSound/描述.py` 提供 `parse_fsg()` 和 `compile_timeline()`：声明素材完整时长、素材内部取样区间、成品播放位置、周期调度，并输出播放事件与静音区间。示例与边界见规范文件。当前 `compile_fsg(xml_text, description_path)` 会读取根节点声明的本地统一资源索引，按数字编号加载本地/HTTP(S) 音频并调用现有读写层解码；`load_fsg_assets()` 可单独使用。网络素材只临时下载用于解码，不会持久化或改写索引。当前已提供 `mix_timeline()`、`render_timeline()` 与 `render_fsg()`：使用 float64 对重叠事件线性求和，并可输出 WAV。第一版要求所有素材采样率和声道数一致，不隐式重采样或映射声道；不自动归一化或限幅，PCM 越界时明确报错。CLI 可使用 `python main.py render-fsg scene.fsg output.wav`，并通过 `--encoding PCM_24` 或 `--encoding FLOAT` 指定输出编码。测试位于 `测试/test_fsgsound.py` 和 `测试/test_fsgsound_resources.py`。
 
 ## 目录职责
 
@@ -57,7 +57,7 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`。GitHub Actions 当前 49 项测试中 47 项通过、2 项跳过（FFmpeg/ffprobe 可选路径未安装）；FSGSound 时间轴描述语言的解析与调度测试已纳入。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`、`render-fsg`。GitHub Actions 当前 49 项测试中 47 项通过、2 项跳过（FFmpeg/ffprobe 可选路径未安装）；FSGSound 时间轴描述语言的解析与调度测试已纳入。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
 
 研究命令示例（在声音模块目录执行）：
 
