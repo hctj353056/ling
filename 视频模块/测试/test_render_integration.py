@@ -23,6 +23,7 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             root = Path(directory)
             video_path = root / "video.mp4"
             audio_path = root / "audio.wav"
+            audio2_path = root / "audio2.wav"
             image_path = root / "still.png"
             output_path = root / "result.mp4"
 
@@ -39,6 +40,12 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             ], timeout=60)
             run_command([
                 "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i",
+                "sine=frequency=660:sample_rate=44100:duration=2",
+                "-c:a", "pcm_s16le", audio2_path,
+            ], timeout=60)
+            run_command([
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
                 "-f", "lavfi", "-i", "color=c=red:s=120x120:d=0.1",
                 "-frames:v", "1", image_path,
             ], timeout=60)
@@ -48,6 +55,7 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
                 '<资源 编号="1" 类型="audio" 地址="本地:audio.wav" 媒体类型="audio/wav"/>'
                 '<资源 编号="2" 类型="video" 地址="本地:video.mp4" 媒体类型="video/mp4"/>'
                 '<资源 编号="3" 类型="image" 地址="本地:still.png" 媒体类型="image/png"/>'
+                '<资源 编号="4" 类型="audio" 地址="本地:audio2.wav" 媒体类型="audio/wav"/>'
                 '</资源索引>', encoding="utf-8")
 
             description = (
@@ -61,6 +69,8 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
                 '<轨道 编号="声音" 类型="音频" 顺序="0">'
                 '<音频 素材号="1" 源开始="0s" 源结束="2s" '
                 '开始="1s" 响度="0.5" 顺序="0"/>'
+                '<音频 素材号="4" 源开始="0s" 源结束="2s" '
+                '开始="1s" 响度="0.25" 顺序="1"/>'
                 '</轨道>'
                 '</fsgvideo>')
 
@@ -79,7 +89,7 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
                 self.assertEqual(report["schema_version"], "fsgvideo-render-report/0.1")
                 self.assertEqual(report["video"]["frame_rate"], "30/1")
                 self.assertEqual(report["video"]["width"], 640)
-                self.assertEqual(len(report["inputs"]), 3)
+                self.assertEqual(len(report["inputs"]), 4)
                 self.assertEqual(report["ffmpeg"]["version"], capabilities.version)
                 with self.assertRaises(FileExistsError):
                     render_fsgvideo(prepared, probes, capabilities, output_path)
