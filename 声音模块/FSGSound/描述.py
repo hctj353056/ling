@@ -8,7 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_CEILING
 import re
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
+from defusedxml.common import DefusedXmlException
 from typing import Mapping
 
 from 核心.数据模型 import AudioData
@@ -16,7 +17,7 @@ from 核心.异常 import AudioValidationError
 
 
 时间文本 = re.compile(r"^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(s|ms)?$", re.IGNORECASE)
-根属性 = {"素材", "时长"}
+根属性 = {"索引表", "时长"}
 素材属性 = {"素材号", "声明", "取样开始", "取样结束", "开始", "响度"}
 周期属性 = 素材属性 | {"结束", "间隔", "模式"}
 周期模式 = {"播放结束后", "固定播放间隔"}
@@ -77,7 +78,12 @@ class FSGItem:
 @dataclass(frozen=True, slots=True)
 class FSGDescription:
     """解析后的 FSG 时间轴描述。"""
-    asset_root: str
+    index_address: str
+
+    @property
+    def asset_root(self) -> str:
+        """兼容旧读取接口；该值现表示索引表地址，而非素材目录。"""
+        return self.index_address
     duration: Decimal
     items: tuple[FSGItem, ...]
 
@@ -110,17 +116,19 @@ def parse_fsg(xml_text: str) -> FSGDescription:
     """解析 XML 风格 FSG 文本并执行结构、属性和取样区间校验。"""
     try:
         root = ET.fromstring(xml_text)
-    except ET.ParseError as exc:
-        raise AudioValidationError(f"FSG XML 解析失败：{exc}") from exc
+    except (ET.ParseError, DefusedXmlException) as exc:
+        raise AudioValidationError(f"FSG XML 解析失败或包含不安全 XML 结构：{exc}") from exc
     if root.tag != "fsg":
         raise AudioValidationError("根节点必须是 <fsg>")
     unknown_root = set(root.attrib) - 根属性
     if unknown_root:
         raise AudioValidationError(f"<fsg> 存在未知属性：{sorted(unknown_root)}")
-    if "时长" not in root.attrib or "素材" not in root.attrib:
-        raise AudioValidationError("<fsg> 必须声明 素材 和 时长")
-    if not root.attrib["素材"].strip():
-        raise AudioValidationError("<fsg> 的素材路径不能为空")
+    if "时长" not in root.attrib or "索引表" not in root.attrib:
+        raise AudioValidationError("<fsg> 必须声明 索引表 和 时长")
+    if not root.attrib["索引表"].strip():
+        raise AudioValidationError("<fsg> 的索引表地址不能为空")
+    if not root.attrib["索引表"].startswith("本地:"):
+        raise AudioValidationError("第一版 FSGSound 只支持本地索引表地址（本地:相对路径）")
     duration = parse_time(root.attrib["时长"])
     if duration <= 0:
         raise AudioValidationError("FSG 总时长必须大于 0")
@@ -186,7 +194,7 @@ def parse_fsg(xml_text: str) -> FSGDescription:
             )
         items.append(item)
 
-    return FSGDescription(root.attrib["素材"], duration, tuple(items))
+    return FSGDescription(root.attrib["索引表"], duration, tuple(items))
 
 
 def _ceil_sample_index(seconds: Decimal, sample_rate_hz: int) -> int:
