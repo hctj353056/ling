@@ -1,16 +1,48 @@
 # -*- coding: utf-8 -*-
-"""资源定位器：首轮实现安全约束下的本地资源定位。"""
+"""资源定位器：在统一安全边界内定位本地与网络资源。"""
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import BinaryIO
 
 from .异常 import (
     ResourceAddressError, ResourceNotFoundError, ResourceSecurityError,
-    ResourceUnsupportedError,
+    ResourceUnsupportedError, ResourceTypeError,
 )
 from .索引 import ResourceIndex, ResourceRecord
+
+
+def resolve_local_address(root: str | Path, address: str) -> Path:
+    """将“本地:相对路径”解析到 root 内；同时防路径穿越和符号链接逃逸。"""
+    if not isinstance(address, str) or not address.startswith("本地:"):
+        raise ResourceAddressError(f"不是本地资源地址：{address!r}")
+    relative = address[len("本地:"):]
+    if not relative or "\\" in relative or "\x00" in relative:
+        raise ResourceAddressError(f"本地资源地址格式非法：{address!r}")
+    posix = PurePosixPath(relative)
+    windows = PureWindowsPath(relative)
+    if posix.is_absolute() or windows.is_absolute() or windows.drive:
+        raise ResourceSecurityError(f"不允许本地绝对路径：{address!r}")
+    if any(part in ("", ".", "..") for part in relative.split("/")):
+        raise ResourceSecurityError(f"本地资源地址包含空路径段或点路径段：{address!r}")
+    base = Path(root).resolve()
+    candidate = base.joinpath(*relative.split("/"))
+    try:
+        resolved = candidate.resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise ResourceNotFoundError(f"本地资源不存在：{candidate}") from exc
+    except OSError as exc:
+        raise ResourceAddressError(f"无法解析本地资源路径 {candidate}: {exc}") from exc
+    try:
+        resolved.relative_to(base)
+    except ValueError as exc:
+        raise ResourceSecurityError(
+            f"本地资源解析后逃逸资源根目录：{resolved}"
+        ) from exc
+    if not resolved.is_file():
+        raise ResourceNotFoundError(f"本地资源不是普通文件：{resolved}")
+    return resolved
 
 
 @dataclass(frozen=True)
@@ -30,7 +62,9 @@ class LocalResourceLocator:
         self.index = index
         self.root = index.path.parent.resolve()
 
-    def resolve(self, resource: int | ResourceRecord, *, expected_type: str | None = None) -> ResolvedLocalResource:
+    def resolve(
+        self, resource: int | ResourceRecord, *, expected_type: str | None = None
+    ) -> ResolvedLocalResource:
         if isinstance(resource, bool):
             raise ResourceAddressError("资源引用不能是布尔值")
         if isinstance(resource, int):
@@ -42,28 +76,14 @@ class LocalResourceLocator:
         else:
             raise ResourceAddressError("资源引用必须是数字编号或索引记录")
         if expected_type is not None and record.type != expected_type:
-            from .异常 import ResourceTypeError
             raise ResourceTypeError(
                 f"资源 {record.id} 类型为 {record.type!r}，调用方要求 {expected_type!r}"
             )
         if not record.address.startswith("本地:"):
             if record.address.startswith("网页:"):
-                raise ResourceUnsupportedError("HTTP/HTTPS 资源定位尚未实现；当前不会自动发起网络请求")
+                raise ResourceUnsupportedError(
+                    "HTTP/HTTPS 资源不能交给本地定位器；请使用 NetworkResourceLocator"
+                )
             raise ResourceAddressError(f"不支持的资源地址：{record.address!r}")
-        relative = record.address[len("本地:"):]
-        candidate = self.root.joinpath(*relative.split("/"))
-        try:
-            resolved = candidate.resolve(strict=True)
-        except FileNotFoundError as exc:
-            raise ResourceNotFoundError(f"本地资源不存在：编号 {record.id}，路径 {candidate}") from exc
-        except OSError as exc:
-            raise ResourceAddressError(f"无法解析本地资源路径 {candidate}: {exc}") from exc
-        try:
-            resolved.relative_to(self.root)
-        except ValueError as exc:
-            raise ResourceSecurityError(
-                f"资源 {record.id} 解析后逃逸索引资源根目录：{resolved}"
-            ) from exc
-        if not resolved.is_file():
-            raise ResourceNotFoundError(f"资源 {record.id} 不是普通文件：{resolved}")
+        resolved = resolve_local_address(self.root, record.address)
         return ResolvedLocalResource(record=record, path=resolved)
