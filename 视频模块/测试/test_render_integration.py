@@ -9,8 +9,8 @@ from 媒体引擎 import (
     find_executable, probe_media, query_ffmpeg_capabilities, run_command,
 )
 from FSGVideo import (
-    build_ffmpeg_render_plan, compile_fsgvideo,
-    prepare_fsgvideo_assets, validate_fsgvideo_sources,
+    compile_fsgvideo, prepare_fsgvideo_assets, render_fsgvideo,
+    validate_fsgvideo_sources,
 )
 
 
@@ -24,7 +24,6 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             audio_path = root / "audio.wav"
             image_path = root / "still.png"
             output_path = root / "result.mp4"
-            graph_path = root / "filters.txt"
 
             run_command([
                 "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
@@ -68,19 +67,22 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             probes = validate_fsgvideo_sources(compiled)
             capabilities = query_ffmpeg_capabilities()
             with prepare_fsgvideo_assets(compiled) as prepared:
-                plan = build_ffmpeg_render_plan(
-                    prepared, probes, capabilities)
-                graph_path.write_text(plan.filter_graph, encoding="utf-8")
-                run_command(plan.command_arguments(
-                    capabilities.executable, graph_path, output_path),
-                    timeout=120)
+                render_result = render_fsgvideo(
+                    prepared, probes, capabilities, output_path)
+                self.assertEqual(render_result.frame_count, 90)
+                self.assertEqual(render_result.audio_sample_count, 144000)
+                self.assertGreater(render_result.file_size_bytes, 0)
+                self.assertEqual(render_result.audio_channel_layout, "mono")
+                with self.assertRaises(FileExistsError):
+                    render_fsgvideo(prepared, probes, capabilities, output_path)
 
-            result = probe_media(output_path)
+            result = probe_media(output_path, count_frames=True)
             video_stream = result.first_stream("video")
             audio_stream = result.first_stream("audio")
             self.assertIsNotNone(video_stream)
             self.assertIsNotNone(audio_stream)
             self.assertEqual((video_stream.width, video_stream.height), (640, 480))
+            self.assertEqual(video_stream.frame_count, 90)
             self.assertEqual(audio_stream.sample_rate_hz, 48000)
             self.assertEqual(audio_stream.channels, 1)
             self.assertGreaterEqual(result.duration, 3)
