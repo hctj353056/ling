@@ -1,0 +1,81 @@
+# -*- coding: utf-8 -*-
+"""FSGVideo 渲染执行器失败清理和输出路径保护测试。"""
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from 媒体引擎 import (
+    ExternalToolProcessError, FFmpegCapabilities,
+)
+from FSGVideo import (
+    FSGVideoRenderError, compile_fsgvideo,
+    prepare_fsgvideo_assets, render_fsgvideo,
+)
+
+
+VIDEO_FILTERS = {
+    "color", "scale", "pad", "overlay", "fps", "trim",
+    "setpts", "settb", "format",
+}
+
+
+class RenderExecutionSafetyTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "still.png").write_bytes(b"not decoded in this failure test")
+        (self.root / "assets.xml").write_text(
+            '<资源索引 版本="0.1">'
+            '<资源 编号="3" 类型="image" 地址="本地:still.png" 媒体类型="image/png"/>'
+            '</资源索引>', encoding="utf-8")
+        self.compiled = compile_fsgvideo(
+            '<fsgvideo 版本="0.1" 索引表="本地:assets.xml" '
+            '宽="640" 高="480" 帧率="30fps" 音频采样率="48000Hz" '
+            '时长="1s" 背景="#000000">'
+            '<轨道 编号="画面" 类型="视觉" 顺序="0">'
+            '<图像 素材号="3" 开始="0s" 结束="1s" 顺序="0"/>'
+            '</轨道></fsgvideo>',
+            self.root / "project.fsgvideo")
+        self.capabilities = FFmpegCapabilities(
+            executable="ffmpeg", version="ffmpeg version test",
+            configuration="", license_text="", license_kind="unknown",
+            encoders=frozenset({"libx264"}), muxers=frozenset({"mp4"}),
+            filters=frozenset(VIDEO_FILTERS))
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_failed_ffmpeg_does_not_publish_partial_output(self):
+        target = self.root / "failed.mp4"
+        with prepare_fsgvideo_assets(self.compiled) as prepared:
+            with patch(
+                "FSGVideo.渲染执行.run_command",
+                side_effect=ExternalToolProcessError(
+                    ("ffmpeg",), 1, b"", b"synthetic encode failure"),
+            ):
+                with self.assertRaises(FSGVideoRenderError):
+                    render_fsgvideo(
+                        prepared, (), self.capabilities, target)
+        self.assertFalse(target.exists())
+        self.assertEqual(
+            {item.name for item in self.root.iterdir()},
+            {"still.png", "assets.xml"},
+        )
+
+    def test_non_mp4_extension_is_rejected(self):
+        with prepare_fsgvideo_assets(self.compiled) as prepared:
+            with self.assertRaisesRegex(ValueError, r"\.mp4"):
+                render_fsgvideo(
+                    prepared, (), self.capabilities, self.root / "output.mkv")
+
+    def test_missing_output_directory_is_reported(self):
+        with prepare_fsgvideo_assets(self.compiled) as prepared:
+            with self.assertRaises(FSGVideoRenderError):
+                render_fsgvideo(
+                    prepared, (), self.capabilities,
+                    self.root / "missing" / "output.mp4")
+
+
+if __name__ == "__main__":
+    unittest.main()
