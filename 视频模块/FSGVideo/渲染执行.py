@@ -159,7 +159,13 @@ def render_fsgvideo(
 
             if not temporary_output.is_file() or temporary_output.stat().st_size <= 0:
                 raise FSGVideoRenderError("FFmpeg 未生成有效的临时 MP4 文件")
-            _validate_rendered_file(temporary_output, plan, prepared, timeout)
+            verified_info = _validate_rendered_file(
+                temporary_output, plan, prepared, timeout
+            )
+            verified_audio = verified_info.first_stream("audio")
+            actual_audio_layout = (
+                verified_audio.channel_layout if verified_audio is not None else None
+            )
             size_bytes = temporary_output.stat().st_size
 
             try:
@@ -186,7 +192,7 @@ def render_fsgvideo(
         frame_count=plan.frame_count,
         audio_sample_count=plan.sample_count if plan.has_audio else 0,
         file_size_bytes=size_bytes,
-        audio_channel_layout=plan.audio_channel_layout,
+        audio_channel_layout=actual_audio_layout,
         ffmpeg_version=capabilities.version,
         ffmpeg_license_kind=capabilities.license_kind,
     )
