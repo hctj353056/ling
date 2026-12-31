@@ -34,7 +34,7 @@
 
 ## FSGSound 时间轴描述语言（第一版基础实现）
 
-`FSGSound/规范.md` 记录声明式时间轴格式。当前 `FSGSound/描述.py` 提供 `parse_fsg()` 和 `compile_timeline()`：声明素材完整时长、素材内部取样区间、成品播放位置、周期调度，并输出播放事件与静音区间。示例与边界见规范文件。当前只生成时间轴计划，不执行混音或写出 WAV；素材编号到文件的映射由调用方提供。自动化测试位于 `测试/test_fsgsound.py`。
+`FSGSound/规范.md` 记录声明式时间轴格式。当前 `FSGSound/描述.py` 提供 `parse_fsg()` 和 `compile_timeline()`：声明素材完整时长、素材内部取样区间、成品播放位置、周期调度，并输出播放事件与静音区间。示例与边界见规范文件。当前 `compile_fsg(xml_text, description_path)` 会读取根节点声明的本地统一资源索引，按数字编号加载本地/HTTP(S) 音频并调用现有读写层解码；`load_fsg_assets()` 可单独使用。网络素材只临时下载用于解码，不会持久化或改写索引。时间轴仍只生成计划，不执行混音或写出 WAV。测试位于 `测试/test_fsgsound.py` 和 `测试/test_fsgsound_resources.py`。
 
 ## 目录职责
 
