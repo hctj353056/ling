@@ -10,7 +10,7 @@ import unittest
 from 媒体引擎 import (
     find_executable, probe_media, query_ffmpeg_capabilities, run_command,
 )
-from FSGVideo import (
+from 视频模块.FSGVideo import (
     compile_fsgvideo, prepare_fsgvideo_assets, render_fsgvideo,
     validate_fsgvideo_sources,
 )
