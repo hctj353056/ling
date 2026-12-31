@@ -21,7 +21,7 @@ class FSGSoundTests(unittest.TestCase):
 
     def test_single_asset_uses_declared_duration_and_trim_range(self):
         xml = '''
-        <fsg 素材="素材库/" 时长="18s">
+        <fsg 索引表="本地:素材索引.xml" 时长="18s">
           <素材 素材号="4" 声明="3s" 取样开始="0" 取样结束="2s"
                 开始="3s" 响度="1"/>
         </fsg>
@@ -38,7 +38,7 @@ class FSGSoundTests(unittest.TestCase):
         self.assertEqual(plan.silence_intervals, ((Decimal("0"), Decimal("3")), (Decimal("5"), Decimal("18"))))
 
     def test_unspecified_trim_and_start_default_to_full_asset_at_zero(self):
-        xml = '<fsg 素材="." 时长="5s"><素材 素材号="1" 声明="2s"/></fsg>'
+        xml = '<fsg 索引表="本地:素材索引.xml" 时长="5s"><素材 素材号="1" 声明="2s"/></fsg>'
         audio = AudioData(np.zeros((20, 1), dtype=np.float32), 10)
         plan = compile_timeline(parse_fsg(xml), {1: audio})
         event = plan.events[0]
@@ -99,6 +99,19 @@ class FSGSoundTests(unittest.TestCase):
         for xml in invalid:
             with self.subTest(xml=xml), self.assertRaises(AudioValidationError):
                 parse_fsg(xml)
+
+    def test_root_requires_local_resource_index_reference(self):
+        valid = parse_fsg('<fsg 索引表="本地:素材索引.xml" 时长="5s"/>')
+        self.assertEqual(valid.index_address, "本地:素材索引.xml")
+        with self.assertRaises(AudioValidationError):
+            parse_fsg('<fsg 素材="素材库/" 时长="5s"/>')
+        with self.assertRaises(AudioValidationError):
+            parse_fsg('<fsg 索引表="网页:https://example.com/index.xml" 时长="5s"/>')
+
+    def test_unsafe_xml_entities_are_rejected(self):
+        xml = '<!DOCTYPE fsg [<!ENTITY x "secret">]><fsg 索引表="本地:索引.xml" 时长="5s"/>'
+        with self.assertRaises(AudioValidationError):
+            parse_fsg(xml)
 
     def test_period_event_count_is_bounded(self):
         xml = '''
