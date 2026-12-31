@@ -113,11 +113,16 @@ def query_ffmpeg_capabilities(
     except ExternalToolError as exc:
         raise FFmpegError(f"读取 FFmpeg 能力失败：{exc}") from exc
 
-    version_text = version_result.stdout.decode("utf-8", errors="replace")
-    license_text = license_result.stdout.decode("utf-8", errors="replace")
-    encoder_text = encoder_result.stdout.decode("utf-8", errors="replace")
-    muxer_text = muxer_result.stdout.decode("utf-8", errors="replace")
-    filter_text = filter_result.stdout.decode("utf-8", errors="replace")
+    def output_text(result):
+        stdout = result.stdout.decode("utf-8", errors="replace")
+        stderr = result.stderr.decode("utf-8", errors="replace")
+        return stdout + "\n" + stderr
+
+    version_text = output_text(version_result)
+    license_text = output_text(license_result)
+    encoder_text = output_text(encoder_result)
+    muxer_text = output_text(muxer_result)
+    filter_text = output_text(filter_result)
     version_lines = version_text.splitlines()
     if not version_lines or not version_lines[0].startswith("ffmpeg version "):
         raise FFmpegError("FFmpeg -version 输出格式无法识别")
@@ -130,7 +135,10 @@ def query_ffmpeg_capabilities(
     muxers = parse_muxer_list(muxer_text)
     filters = parse_filter_list(filter_text)
     if not encoders or not muxers or not filters:
-        raise FFmpegError("FFmpeg 能力列表为空或无法解析")
+        raise FFmpegError(
+            "FFmpeg 能力列表为空或无法解析："
+            f"encoders={len(encoders)}, muxers={len(muxers)}, filters={len(filters)}"
+        )
     return FFmpegCapabilities(
         executable=executable,
         version=version_lines[0],
