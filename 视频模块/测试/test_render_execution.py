@@ -64,7 +64,7 @@ class RenderExecutionSafetyTests(unittest.TestCase):
             {"still.png", "assets.xml"},
         )
 
-    def test_unsupported_hardlink_filesystem_fails_without_copy_fallback(self):
+    def test_unsupported_atomic_publish_fails_without_copy_fallback(self):
         target = self.root / "shared-storage.mp4"
         def fake_ffmpeg(command, timeout=None):
             Path(command[-1]).write_bytes(b"verified temporary mp4")
@@ -74,9 +74,9 @@ class RenderExecutionSafetyTests(unittest.TestCase):
             with patch("FSGVideo.渲染执行.run_command", side_effect=fake_ffmpeg), patch(
                 "FSGVideo.渲染执行._validate_rendered_file", return_value=verified
             ), patch(
-                "FSGVideo.渲染执行.os.link", side_effect=OSError("Operation not permitted")
+                "FSGVideo.渲染执行._atomic_rename_no_replace", side_effect=OSError("Operation not permitted")
             ):
-                with self.assertRaisesRegex(FSGVideoRenderError, "Termux"):
+                with self.assertRaisesRegex(FSGVideoRenderError, "无法原子发布 MP4"):
                     render_fsgvideo(prepared, (), self.capabilities, target)
         self.assertFalse(target.exists())
         self.assertEqual(
