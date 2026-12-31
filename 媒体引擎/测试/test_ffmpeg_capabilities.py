@@ -26,9 +26,9 @@ class FFmpegCapabilityTests(unittest.TestCase):
     def test_muxer_list_parser(self):
         output = (
             "Muxers:\n"
-            " E  mp4 MP4 format\n"
-            " E  matroska Matroska format\n"
-            " D  mov MOV demuxer\n"
+            " .E. mp4 MP4 format\n"
+            " .E. matroska Matroska format\n"
+            " D.. mov MOV demuxer\n"
         )
         self.assertEqual(parse_muxer_list(output), frozenset({"mp4", "matroska", "mov"}))
 
@@ -64,7 +64,7 @@ class FFmpegCapabilityTests(unittest.TestCase):
             b"ffmpeg version 8.0.1\nbuilt with gcc\nconfiguration: --enable-gpl --enable-libx264\n",
             b"ffmpeg is free software\nGNU General Public License version 2\n",
             b" V....D libx264 H.264 encoder\n A....D aac AAC encoder\n",
-            b" E mp4 MP4 muxer\n",
+            b" .E. mp4 MP4 muxer\n",
             b" ... overlay Overlay filter\n TSC trim Trim filter\n",
         ]
         results = [
