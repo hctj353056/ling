@@ -56,3 +56,8 @@ FSG 统一媒体体系中的视频支线，当前启动 M5/FSGVideo 设计与复
 
 
 `RenderResult.to_dict()` 返回可 JSON 序列化的 `fsgvideo-render-report/0.1` 构建报告，包含成品信息、画布/帧率/采样率、编码选项、FFmpeg 版本/构建配置/许可证类别和输入资源 ID/类型/本地路径。报告只返回，不自动写入旁路文件；首版不自动对大型输入做全量 SHA-256。
+
+
+## Android / Termux 注意事项
+
+平台限制与当前证据见 [平台兼容性评估](平台兼容性.md)。Termux 建议将输出写入私有 $HOME；公共共享存储不支持硬链接，当前原子 no-clobber 发布会明确失败。当前 profile 使用 libx264 软件编码，尚未接入 MediaCodec 硬件编码。
