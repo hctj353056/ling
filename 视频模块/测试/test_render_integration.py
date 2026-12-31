@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """使用真实 FFmpeg 验证 FSGVideo 渲染计划的滤镜语义。"""
 from array import array
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -73,6 +74,13 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
                 self.assertEqual(render_result.audio_sample_count, 144000)
                 self.assertGreater(render_result.file_size_bytes, 0)
                 self.assertEqual(render_result.audio_channel_layout, "mono")
+                report = render_result.to_dict()
+                json.dumps(report, ensure_ascii=False)
+                self.assertEqual(report["schema_version"], "fsgvideo-render-report/0.1")
+                self.assertEqual(report["video"]["frame_rate"], "30/1")
+                self.assertEqual(report["video"]["width"], 640)
+                self.assertEqual(len(report["inputs"]), 3)
+                self.assertEqual(report["ffmpeg"]["version"], capabilities.version)
                 with self.assertRaises(FileExistsError):
                     render_fsgvideo(prepared, probes, capabilities, output_path)
 
