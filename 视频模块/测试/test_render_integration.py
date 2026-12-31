@@ -164,5 +164,40 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             self.assertEqual(info.first_stream("video").frame_count, 30)
 
 
+
+    def test_audio_only_timeline_uses_background_canvas(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "audio.wav"
+            output = root / "audio-only.mp4"
+            run_command([
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i",
+                "sine=frequency=440:sample_rate=44100:duration=1",
+                "-c:a", "pcm_s16le", source,
+            ], timeout=60)
+            (root / "assets.xml").write_text(
+                '<资源索引 版本="0.1">'
+                '<资源 编号="1" 类型="audio" 地址="本地:audio.wav" 媒体类型="audio/wav"/>'
+                '</资源索引>', encoding="utf-8")
+            description = (
+                '<fsgvideo 版本="0.1" 索引表="本地:assets.xml" '
+                '宽="640" 高="480" 帧率="30fps" 音频采样率="48000Hz" '
+                '时长="1s" 背景="#123456">'
+                '<轨道 编号="声音" 类型="音频" 顺序="0">'
+                '<音频 素材号="1" 源开始="0s" 源结束="1s" 开始="0s" 顺序="0"/>'
+                '</轨道></fsgvideo>')
+            compiled = compile_fsgvideo(description, root / "project.fsgvideo")
+            probes = validate_fsgvideo_sources(compiled)
+            capabilities = query_ffmpeg_capabilities()
+            with prepare_fsgvideo_assets(compiled) as prepared:
+                result = render_fsgvideo(prepared, probes, capabilities, output)
+            self.assertEqual(result.frame_count, 30)
+            self.assertEqual(result.audio_sample_count, 48000)
+            info = probe_media(output, count_frames=True)
+            self.assertEqual(info.first_stream("video").frame_count, 30)
+            self.assertEqual(info.first_stream("audio").sample_rate_hz, 48000)
+            self.assertEqual(info.first_stream("audio").channel_layout, "mono")
+
 if __name__ == "__main__":
     unittest.main()
