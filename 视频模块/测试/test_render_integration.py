@@ -129,5 +129,40 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             self.assertGreater(rms, 100)
 
 
+
+    def test_video_only_render_omits_audio_stream(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "video.mp4"
+            output = root / "video-only.mp4"
+            run_command([
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i", "testsrc=size=320x240:rate=30:duration=1",
+                "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", source,
+            ], timeout=60)
+            (root / "assets.xml").write_text(
+                '<资源索引 版本="0.1">'
+                '<资源 编号="2" 类型="video" 地址="本地:video.mp4" 媒体类型="video/mp4"/>'
+                '</资源索引>', encoding="utf-8")
+            description = (
+                '<fsgvideo 版本="0.1" 索引表="本地:assets.xml" '
+                '宽="640" 高="480" 帧率="30fps" 音频采样率="48000Hz" '
+                '时长="1s" 背景="#000000">'
+                '<轨道 编号="画面" 类型="视觉" 顺序="0">'
+                '<视频 素材号="2" 源开始="0s" 源结束="1s" 开始="0s" 顺序="0"/>'
+                '</轨道></fsgvideo>')
+            compiled = compile_fsgvideo(description, root / "project.fsgvideo")
+            probes = validate_fsgvideo_sources(compiled)
+            capabilities = query_ffmpeg_capabilities()
+            with prepare_fsgvideo_assets(compiled) as prepared:
+                result = render_fsgvideo(prepared, probes, capabilities, output)
+            self.assertEqual(result.frame_count, 30)
+            self.assertEqual(result.audio_sample_count, 0)
+            info = probe_media(output, count_frames=True)
+            self.assertIsNotNone(info.first_stream("video"))
+            self.assertIsNone(info.first_stream("audio"))
+            self.assertEqual(info.first_stream("video").frame_count, 30)
+
+
 if __name__ == "__main__":
     unittest.main()
