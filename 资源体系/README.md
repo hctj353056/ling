@@ -38,6 +38,22 @@ with resource.open() as audio_file:
 
 示例索引中的本地资源路径仅用于展示格式；实际运行前需要按示例目录创建对应文件。
 
+## 显式导入示例
+
+```python
+from 资源体系 import ResourceImporter
+
+importer = ResourceImporter("素材库", max_bytes=256 * 1024 * 1024)
+report = importer.import_url(
+    "https://example.com/audio.wav",
+    "声音/audio.wav",
+    expected_type="audio",
+)
+print(report.sha256, report.local_path, report.final_url)
+```
+
+目标父目录（此例中的 `素材库/声音`）必须预先存在并位于资源根目录内。导入返回的 `ImportReport` 包含来源和摘要信息；调用方应按自己的项目流程持久化该报告。导入器不自动创建资源索引条目。
+
 ## 当前边界
 
 - 只实现本地资源定位；网络 URL 目前只在索引解析阶段校验语法。
