@@ -9,7 +9,7 @@ from unittest.mock import patch
 import numpy as np
 import soundfile as sf
 
-from FSGSound import compile_fsg, load_fsg_assets
+from FSGSound import compile_fsg, load_fsg_assets, render_fsg
 from 资源体系 import ResourceNotFoundError, ResourceSecurityError, ResourceTypeError
 
 
@@ -112,6 +112,30 @@ class FSGSoundResourceTests(unittest.TestCase):
         self.assertEqual(len(plan.events), 1)
         self.assertEqual(len(observed), 1)
         self.assertFalse(observed[0].exists())
+
+
+    def test_render_fsg_runs_full_index_to_wav_pipeline(self):
+        self.write_index('<资源 编号="1" 类型="audio" 地址="本地:audio/tone.wav"/>')
+        source = np.full((10, 1), 0.25, dtype=np.float64)
+        source_path = self.root / "audio/tone.wav"
+        source_path.parent.mkdir(parents=True, exist_ok=True)
+        sf.write(str(source_path), source, 10, format="WAV", subtype="FLOAT")
+
+        output_path = self.root / "rendered.wav"
+        result = render_fsg(
+            self.xml(), self.description_path, output_path, encoding="FLOAT"
+        )
+        self.assertEqual(result["operation"], "render-fsg")
+        self.assertEqual(result["event_count"], 1)
+        info = sf.info(str(output_path))
+        self.assertEqual(info.samplerate, 10)
+        self.assertEqual(info.channels, 1)
+        self.assertEqual(info.frames, 20)
+        rendered, rate = sf.read(str(output_path), dtype="float64", always_2d=True)
+        self.assertEqual(rate, 10)
+        np.testing.assert_allclose(rendered[:10], 0.25)
+        np.testing.assert_allclose(rendered[10:], 0.0)
+
 
 
 if __name__ == "__main__":
