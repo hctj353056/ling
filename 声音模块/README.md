@@ -57,7 +57,7 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`、`render-fsg`。最新主 CI run 53002295788（run 749）成功：声音模块 66 项测试、统一资源体系 40 项、媒体引擎 51 项、FSGSVG 18 项、FSGVideo 60 项全部通过，Python compileall 成功。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`、`render-fsg`。最新主 CI run 53002552951（run 751）成功：声音模块 66 项测试、统一资源体系 40 项、媒体引擎 51 项、FSGSVG 18 项、FSGVideo 60 项全部通过，Python compileall 与 Pylint 均成功。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
 
 研究命令示例（在声音模块目录执行）：
 
