@@ -12,8 +12,8 @@ FSG 统一媒体体系中的视频支线，当前启动 M5/FSGVideo 设计与复
 
 ## 当前状态
 
-- 当前只有计划与依赖调查，没有 FSGVideo 运行时代码。
-- 下一步先设计共享媒体时间轴与 FSGVideo 语义，再接入 FFmpeg。
+- 已完成 M5.1 通用外部工具层和 M5.2 有理数时间基/Timeline IR；FSGVideo 语法与运行时编译器尚未实现。
+- 下一步定义 FSGVideo 描述语言，并编译到共享 Timeline IR，再接入 FFmpeg。
 - 依赖调查：依赖登记表.md。
 - 工程计划：工程计划.md。
 - 规范草案：FSGVideo/规范.md。
