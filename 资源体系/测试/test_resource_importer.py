@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from 资源体系 import (
-    ImportReport, ResourceConflictError, ResourceContentTypeError,
+    ImportReport, ResourceAddressError, ResourceConflictError, ResourceContentTypeError,
     ResourceImporter, ResourceSecurityError,
 )
 from 资源体系.异常 import ResourceImportError, ResourceNetworkError
@@ -131,9 +131,8 @@ class ResourceImporterTests(unittest.TestCase):
         self.assertEqual(report.local_path, "assets/file.png")
 
     def test_url_and_size_limits_are_enforced_before_commit(self):
-        with patch("资源体系.导入.stream_url_to", side_effect=ValueError("invalid URL")):
-            with self.assertRaises(ValueError):
-                self.importer.import_url("file:///etc/passwd", "assets/file.bin")
+        with self.assertRaises(ResourceAddressError):
+            self.importer.import_url("file:///etc/passwd", "assets/file.bin")
         self.assertEqual(list((self.root / "assets").iterdir()), [])
 
 
