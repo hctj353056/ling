@@ -123,12 +123,16 @@ def query_ffmpeg_capabilities(
     encoder_text = output_text(encoder_result)
     muxer_text = output_text(muxer_result)
     filter_text = output_text(filter_result)
-    version_lines = [line for line in version_text.splitlines() if line.strip()]
-    if not version_lines or not version_lines[0].startswith("ffmpeg version "):
+    version_line = next(
+        (line for line in version_text.splitlines()
+         if line.startswith("ffmpeg version ")),
+        None,
+    )
+    if version_line is None:
         raise FFmpegError("FFmpeg -version 输出格式无法识别")
     configuration = next(
         (line.partition(":")[2].strip()
-         for line in version_lines if line.startswith("configuration:")),
+         for line in version_text.splitlines() if line.startswith("configuration:")),
         "",
     )
     encoders = parse_encoder_list(encoder_text)
@@ -141,7 +145,7 @@ def query_ffmpeg_capabilities(
         )
     return FFmpegCapabilities(
         executable=executable,
-        version=version_lines[0],
+        version=version_line,
         configuration=configuration,
         license_text=license_text,
         license_kind=_license_kind(license_text),
