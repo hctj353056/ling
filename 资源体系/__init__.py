@@ -3,14 +3,18 @@
 from .异常 import (
     ResourceError, ResourceIndexError, ResourceNotFoundError,
     ResourceTypeError, ResourceAddressError, ResourceSecurityError,
-    ResourceUnsupportedError,
+    ResourceUnsupportedError, ResourceNetworkError, ResourceHTTPError,
+    ResourceSizeLimitError,
 )
 from .索引 import ResourceIndex, ResourceRecord, load_index
 from .定位 import LocalResourceLocator, ResolvedLocalResource
+from .网络 import NetworkResourceLocator, ResolvedNetworkResource
 
 __all__ = [
     "ResourceError", "ResourceIndexError", "ResourceNotFoundError",
     "ResourceTypeError", "ResourceAddressError", "ResourceSecurityError",
-    "ResourceUnsupportedError", "ResourceIndex", "ResourceRecord",
+    "ResourceUnsupportedError", "ResourceNetworkError", "ResourceHTTPError",
+    "ResourceSizeLimitError", "ResourceIndex", "ResourceRecord",
     "load_index", "LocalResourceLocator", "ResolvedLocalResource",
+    "NetworkResourceLocator", "ResolvedNetworkResource",
 ]
