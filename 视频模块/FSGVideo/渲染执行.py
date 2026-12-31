@@ -93,7 +93,7 @@ class RenderResult:
                 },
                 "frame_count": self.frame_count,
                 "audio_sample_count": self.audio_sample_count,
-                    "file_size_bytes": self.file_size_bytes,
+                "file_size_bytes": self.file_size_bytes,
                 "publication_method": self.publication_method,
             },
             "video": {
