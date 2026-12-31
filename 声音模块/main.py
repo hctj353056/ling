@@ -99,6 +99,8 @@ def build_parser():
             sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有 JSON")
         elif name == "render-fsg":
             sub.add_argument("--encoding", default="PCM_16", help="WAV 编码：PCM_16、PCM_24 或 FLOAT")
+            sub.add_argument("--sample-rate", type=int, help="显式目标采样率；混合不同采样率素材时必须指定")
+            sub.add_argument("--channels", type=int, help="显式目标声道数；混合不同声道数素材时必须指定")
             sub.add_argument("--overwrite", action="store_true", help="允许覆盖已有 WAV")
         elif name == "extract-transients":
             sub.add_argument("--count", type=int, default=16)
@@ -136,7 +138,8 @@ def main():
             xml_text = Path(args.input).read_text(encoding="utf-8")
             result = render_fsg(
                 xml_text, args.input, args.output,
-                encoding=args.encoding, overwrite=args.overwrite,
+                encoding=args.encoding, sample_rate_hz=args.sample_rate,
+                channels=args.channels, overwrite=args.overwrite,
             )
         elif args.command == "unit-fit":
             audio = read_audio(args.input, args.start, args.duration)
