@@ -114,14 +114,13 @@ class ResourceImporter:
         relative = _validate_relative_path(relative_path)
         target = self.root.joinpath(*relative.parts)
         parent = target.parent
-        parent.mkdir(parents=True, exist_ok=True)
         try:
             resolved_parent = parent.resolve(strict=True)
             resolved_parent.relative_to(self.root)
         except ValueError as exc:
             raise ResourceSecurityError("导入目标目录通过符号链接逃逸资源根目录") from exc
         except OSError as exc:
-            raise ResourceImportError(f"无法准备导入目标目录：{exc}") from exc
+            raise ResourceImportError(f"导入目标父目录必须已存在且可访问：{exc}") from exc
         target = resolved_parent / target.name
         if os.path.lexists(target):
             raise ResourceConflictError(f"导入目标已存在，拒绝覆盖：{relative.as_posix()}")
