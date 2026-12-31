@@ -36,6 +36,8 @@ class MediaProbeTests(unittest.TestCase):
                     "codec_name": "h264",
                     "time_base": "1/90000",
                     "duration_ts": 90090,
+                    "start_pts": 0,
+                    "start_time": "0.000000",
                     "duration": "1.001",
                     "width": 1920,
                     "height": 1080,
@@ -48,6 +50,8 @@ class MediaProbeTests(unittest.TestCase):
                     "codec_name": "aac",
                     "time_base": "1/48000",
                     "duration_ts": 48048,
+                    "start_pts": 0,
+                    "start_time": "0.000000",
                     "sample_rate": "48000",
                     "channels": 2,
                     "channel_layout": "stereo",
@@ -80,6 +84,9 @@ class MediaProbeTests(unittest.TestCase):
         self.assertEqual(info.format_name, "mov,mp4,m4a,3gp,3g2,mj2")
         self.assertEqual(video.duration, Fraction(1001, 1000))
         self.assertEqual(video.time_base, Fraction(1, 90000))
+        self.assertEqual(video.start_pts, 0)
+        self.assertEqual(video.start_time, Fraction(0))
+        self.assertEqual(video.duration_ts, 90090)
         self.assertEqual(video.average_frame_rate, Fraction(30000, 1001))
         self.assertEqual((video.width, video.height), (1920, 1080))
         self.assertEqual(audio.duration, Fraction(1001, 1000))
