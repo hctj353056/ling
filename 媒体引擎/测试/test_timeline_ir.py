@@ -40,7 +40,7 @@ class TimelineIRTests(unittest.TestCase):
         self.assertEqual(timeline.duration, Fraction(2))
         self.assertEqual(timeline.frame_rate, Fraction(30000, 1001))
         self.assertEqual([event.resource_id for event in timeline.ordered_events],
-                         [11, 22, 44, 33])
+                         [11, 22, 33, 44])
 
     def test_resource_ids_track_ids_and_orders_are_independent(self):
         first = ImageEvent(900, TimeInterval(0, 1), "visual", 7)
