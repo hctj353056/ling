@@ -123,6 +123,34 @@ class RenderPlanTests(unittest.TestCase):
         self.assertNotIn("-c:a", plan.output_arguments)
         self.assertNotIn("[aout]", plan.filter_graph)
 
+    def test_multiple_mono_audio_sources_use_default_mono_layout_and_amix(self):
+        (self.root / "audio2.wav").write_bytes(b"audio2")
+        index = (self.root / "assets.xml").read_text(encoding="utf-8")
+        index = index.replace("</资源索引>",
+            '<资源 编号="4" 类型="audio" 地址="本地:audio2.wav" 媒体类型="audio/wav"/>'
+            "</资源索引>")
+        (self.root / "assets.xml").write_text(index, encoding="utf-8")
+        tracks = (
+            '<轨道 编号="声音" 类型="音频" 顺序="0">'
+            '<音频 素材号="1" 源开始="0s" 源结束="1s" 开始="0s" 顺序="0"/>'
+            '<音频 素材号="4" 源开始="0s" 源结束="1s" 开始="0s" 顺序="1"/>'
+            "</轨道>")
+        second_stream = MediaStreamInfo(
+            index=0, codec_type="audio", codec_name="pcm_s16le",
+            time_base=Fraction(1, 48000), duration=Fraction(4),
+            width=None, height=None, sample_rate_hz=48000, channels=1,
+            average_frame_rate=None, nominal_frame_rate=None, channel_layout=None)
+        second_info = MediaInfo(
+            self.root / "audio2.wav", "wav", Fraction(4), (second_stream,))
+        probes = (
+            self.probe(1, "audio", 48000, 1, None),
+            SourceProbe(4, "audio", second_info, second_stream, Fraction(4)),
+        )
+        with prepare_fsgvideo_assets(self.compile(tracks)) as prepared:
+            plan = build_ffmpeg_render_plan(prepared, probes, make_capabilities())
+        self.assertEqual(plan.audio_channel_layout, "mono")
+        self.assertIn("amix=inputs=2", plan.filter_graph)
+
     def test_missing_probe_is_rejected(self):
         tracks = (
             '<轨道 编号="声音" 类型="音频" 顺序="0">'
