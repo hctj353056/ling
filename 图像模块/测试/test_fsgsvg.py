@@ -202,6 +202,24 @@ class FSGSVGTests(unittest.TestCase):
         with self.assertRaises(FSGSVGSecurityError):
             render_fsgsvg(compiled, width=9000)
 
+    def test_xml_input_and_nesting_depth_limits(self):
+        from FSGSVG.描述 import MAX_SOURCE_BYTES
+        with self.assertRaises(FSGSVGSecurityError):
+            parse_fsgsvg(" " * (MAX_SOURCE_BYTES + 1) + self.xml())
+        body = "<g>" * 65 + "</g>" * 65
+        with self.assertRaises(FSGSVGSecurityError):
+            parse_fsgsvg(self.xml(body))
+
+    def test_total_embedded_image_bytes_limit(self):
+        (self.root / "pixel.png").write_bytes(self.png)
+        self.write_index(['<资源 编号="1" 类型="image" 地址="本地:pixel.png" 媒体类型="image/png"/>'])
+        with self.assertRaises(FSGSVGSecurityError):
+            compile_fsgsvg(
+                self.xml('<image 素材号="1" x="0" y="0" width="1" height="1"/>'),
+                self.description_path,
+                max_total_image_bytes=1,
+            )
+
     def test_resource_count_limit(self):
         body = "".join(
             f'<image 素材号="{i}" x="0" y="0" width="1" height="1"/>'
