@@ -24,3 +24,10 @@ FSG 统一媒体体系中的视频支线，当前启动 M5/FSGVideo 设计与复
 - parse_fsgvideo(xml_text)：安全解析描述文件并生成 MediaTimeline。
 - compile_fsgvideo(xml_text, description_path)：解析统一索引，验证资源类型和本地路径，返回已绑定的资源路径。
 - 当前不启动 ffprobe/FFmpeg，不验证素材实际时长，也不生成视频文件。
+
+
+## 输出配置
+
+- RenderOptions：首版 MP4/libx264/AAC，yuv420p，CRF/preset/音频码率可配置。
+- 调用前使用媒体引擎 query_ffmpeg_capabilities 检查编码器、封装器和滤镜。
+- 当前尚未实现 RenderPlan/实际编码；RenderOptions 只负责配置与能力预检。
