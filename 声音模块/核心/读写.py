@@ -193,7 +193,7 @@ def read_audio(
     except AudioValidationError:
         raise
     except (sf.LibsndfileError, RuntimeError, OSError, ValueError) as primary_error:
-        if find_executable("ffmpeg") is None or shutil.which("ffprobe") is None:
+        if find_executable("ffmpeg") is None or find_executable("ffprobe") is None:
             raise AudioDecodeError(
                 f"soundfile 解码失败，且 FFmpeg/ffprobe 不可用：{primary_error}"
             ) from primary_error
