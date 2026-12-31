@@ -155,7 +155,9 @@ def build_ffmpeg_render_plan(
     visual_events = [event for event in events if event.kind in {"video", "image", "svg"}]
     audio_events = [event for event in events if event.kind == "audio"]
     has_audio = bool(audio_events)
-    options.validate_capabilities(capabilities, has_audio=has_audio)
+    options.validate_capabilities(
+        capabilities, has_audio=has_audio, audio_event_count=len(audio_events)
+    )
 
     if document.width % 2 or document.height % 2:
         raise FSGVideoError(
