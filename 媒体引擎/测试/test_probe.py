@@ -105,6 +105,14 @@ class MediaProbeTests(unittest.TestCase):
         command = mocked_run.call_args.args[0]
         self.assertIn("-count_frames", command)
 
+    def test_negative_stream_start_time_is_preserved(self):
+        payload = self.payload()
+        payload["streams"][0]["start_time"] = "-0.033333"
+        require_patch, run_patch = self.run_mock(payload)
+        with require_patch, run_patch:
+            info = probe_media(self.path)
+        self.assertEqual(info.first_stream("video").start_time, Fraction("-0.033333"))
+
     def test_frame_count_falls_back_when_decoded_count_is_unavailable(self):
         payload = self.payload()
         payload["streams"][0]["nb_read_frames"] = "N/A"
