@@ -5,12 +5,13 @@ from pathlib import Path
 import json
 import subprocess
 import tempfile
+import wave
 import unittest
 from unittest.mock import patch
 
 from 媒体引擎 import (
     MediaProbeError, MediaProbeNotFoundError, MediaProbeOutputError,
-    MediaProbeTimeoutError, probe_media,
+    MediaProbeTimeoutError, find_executable, probe_media,
 )
 from 媒体引擎.外部工具 import (
     ExternalToolNotFoundError, ExternalToolProcessError, ExternalToolTimeoutError,
@@ -153,6 +154,21 @@ class MediaProbeTests(unittest.TestCase):
         ):
             with self.assertRaises(MediaProbeError):
                 probe_media(self.path)
+
+    @unittest.skipUnless(find_executable("ffprobe"), "ffprobe is not installed")
+    def test_real_ffprobe_wav_smoke(self):
+        wav_path = Path(self.temp.name) / "real.wav"
+        with wave.open(str(wav_path), "wb") as audio:
+            audio.setnchannels(1)
+            audio.setsampwidth(2)
+            audio.setframerate(8000)
+            audio.writeframes(b"\\x00\\x00" * 800)
+        info = probe_media(wav_path)
+        stream = info.first_stream("audio")
+        self.assertIsNotNone(stream)
+        self.assertEqual(stream.sample_rate_hz, 8000)
+        self.assertEqual(stream.channels, 1)
+        self.assertEqual(stream.duration, Fraction(1, 10))
 
     def test_missing_media_path_is_reported(self):
         with self.assertRaises(MediaProbeError):
