@@ -82,7 +82,9 @@ def _seconds(value: Fraction) -> str:
     with localcontext() as context:
         context.prec = 24
         decimal_value = Decimal(value.numerator) / Decimal(value.denominator)
-    result = format(decimal_value, "f").rstrip("0").rstrip(".")
+    result = format(decimal_value, "f")
+    if "." in result:
+        result = result.rstrip("0").rstrip(".")
     return result or "0"
 
 
@@ -100,9 +102,11 @@ def _resource_kind(event) -> str:
 
 
 def _validate_audio_layout(probes: dict[int, SourceProbe], resource_ids: set[int]):
-    if len(resource_ids) <= 1:
+    if not resource_ids:
         return None
     streams = [probes[resource_id].stream for resource_id in sorted(resource_ids)]
+    if len(resource_ids) == 1:
+        return streams[0].channel_layout
     channels = {stream.channels for stream in streams}
     layouts = {stream.channel_layout for stream in streams}
     if None in channels or len(channels) != 1:
