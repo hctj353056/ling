@@ -21,3 +21,13 @@
 ## 依赖
 
 仅使用 Python 标准库，无新增第三方依赖。
+
+## 精确媒体时间基
+
+- parse_media_time：将秒/毫秒文本转换为 Fraction 秒数。
+- parse_frame_rate：解析整数/小数/有理数帧率，例如 30fps、29.97fps、30000/1001fps。
+- build_media_time_grid：计算帧周期与音频采样周期的公共有理数时间基。
+- frame_index_at_or_after / sample_index_at_or_after：按左闭右开边界语义向上取整。
+- frame_pts / sample_pts：将帧号/样本号映射到公共时间基 tick。
+
+时间基工具拒绝 float 输入，避免二进制浮点近似进入精确时间轴。
