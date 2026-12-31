@@ -105,12 +105,12 @@ class NetworkResourceLocatorTests(unittest.TestCase):
         self.assertTrue(session.closed)
 
     def test_redirect_to_private_target_is_rechecked_by_secure_session(self):
-        first = FakeResponse(302, {"Location": "http://127.0.0.1/private"})
+        first = FakeResponse(302, {"Location": "https://127.0.0.1/private"})
         session = FakeSession([first, AntiSSRFError("blocked")])
         with patch("资源体系.网络._new_secure_session", return_value=session):
             with self.assertRaises(ResourceSecurityError):
                 self.locator().resolve(7).read_bytes()
-        self.assertEqual(session.calls[1][0], "http://127.0.0.1/private")
+        self.assertEqual(session.calls[1][0], "https://127.0.0.1/private")
 
     def test_url_credentials_are_rejected(self):
         index_path = self.root / "credentials.xml"
@@ -121,6 +121,14 @@ class NetworkResourceLocatorTests(unittest.TestCase):
         )
         with self.assertRaises(ResourceAddressError):
             NetworkResourceLocator(load_index(index_path)).resolve(1)
+
+    def test_https_to_http_downgrade_is_rejected(self):
+        first = FakeResponse(302, {"Location": "http://cdn.example.com/audio.wav"})
+        session = FakeSession([first])
+        with patch("资源体系.网络._new_secure_session", return_value=session):
+            with self.assertRaises(ResourceSecurityError):
+                self.locator().resolve(7).read_bytes()
+        self.assertEqual(len(session.calls), 1)
 
     def test_redirect_credentials_are_rejected_before_second_request(self):
         first = FakeResponse(302, {"Location": "https://user:pass@evil.example/a"})
