@@ -30,3 +30,12 @@ class ResourceHTTPError(ResourceNetworkError):
 
 class ResourceSizeLimitError(ResourceSecurityError):
     """网络响应超过配置的最大字节数。"""
+
+class ResourceImportError(ResourceError, OSError):
+    """显式资源导入失败。"""
+
+class ResourceConflictError(ResourceImportError, FileExistsError):
+    """导入目标已存在，拒绝覆盖。"""
+
+class ResourceContentTypeError(ResourceImportError, ValueError):
+    """响应内容与预期资源类型不符，或检测为普通网页。"""
