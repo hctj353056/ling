@@ -237,7 +237,8 @@ def render_fsgvideo(
                 raise FileExistsError(f"输出文件已存在，不会覆盖：{target}") from None
             except OSError as exc:
                 raise FSGVideoRenderError(
-                    f"无法原子发布 MP4；未降级为非原子复制：{exc}"
+                    f"无法原子发布 MP4；此文件系统可能不支持硬链接。请改用支持硬链接的目录；"
+                    f"Termux 建议输出到私有 $HOME，避免 ~/storage 公共共享目录。详情：{exc}"
                 ) from exc
 
     except (FSGVideoRenderError, FileExistsError):
