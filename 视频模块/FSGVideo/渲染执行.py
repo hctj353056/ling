@@ -93,8 +93,8 @@ class RenderResult:
                 },
                 "frame_count": self.frame_count,
                 "audio_sample_count": self.audio_sample_count,
-                "file_size_bytes": self.file_size_bytes,
-            "publication_method": self.publication_method,
+                    "file_size_bytes": self.file_size_bytes,
+                "publication_method": self.publication_method,
             },
             "video": {
                 "width": self.width,
@@ -281,8 +281,8 @@ def render_fsgvideo(
                 raise FileExistsError(f"输出文件已存在，不会覆盖：{target}") from None
             except OSError as exc:
                 raise FSGVideoRenderError(
-                    f"无法原子发布 MP4；系统不支持 renameat2(RENAME_NOREPLACE)，"
-                    f"且硬链接回退不可用。请改用支持原子 no-clobber 重命名的目录。"
+                    f"无法原子发布 MP4；renameat2(RENAME_NOREPLACE) 执行失败，"
+                    f"硬链接回退也未成功。未降级为非原子复制；请检查目标目录/文件系统。"
                     f"Android 11+ 通常提供 Bionic renameat2；详情：{exc}"
                 ) from exc
 
