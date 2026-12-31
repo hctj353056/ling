@@ -193,14 +193,14 @@ class MediaTimeline:
 
     @property
     def ordered_events(self) -> tuple[MediaEvent, ...]:
-        """按轨道层级、成品开始时间和轨道内顺序返回事件。"""
+        """按轨道层级和轨道内显式顺序返回事件；开始时间用于同序时稳定排序。"""
         result = []
         for track in sorted(self.tracks, key=lambda item: (item.order, item.track_id)):
             result.extend(sorted(
                 track.events,
                 key=lambda event: (
-                    event.timeline_interval.start,
                     event.order,
+                    event.timeline_interval.start,
                     event.resource_id,
                 ),
             ))
