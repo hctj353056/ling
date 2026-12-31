@@ -169,6 +169,8 @@ class MediaTimeline:
         object.__setattr__(self, "duration", duration)
         if not isinstance(self.tracks, tuple):
             raise TypeError("tracks 必须是 tuple")
+        if any(not isinstance(track, TimelineTrack) for track in self.tracks):
+            raise TypeError("tracks 中的每项必须是 TimelineTrack")
         track_ids = [track.track_id for track in self.tracks]
         if len(track_ids) != len(set(track_ids)):
             raise ValueError("track_id 必须唯一")
@@ -184,8 +186,22 @@ class MediaTimeline:
         ):
             raise ValueError("audio_sample_rate_hz 必须是正整数")
         for track in self.tracks:
-            if not isinstance(track, TimelineTrack):
-                raise TypeError("tracks 中的每项必须是 TimelineTrack")
             for event in track.events:
                 if event.timeline_interval.end > duration:
                     raise ValueError("事件不能超出 MediaTimeline.duration")
+
+
+    @property
+    def ordered_events(self) -> tuple[MediaEvent, ...]:
+        """按轨道层级、成品开始时间和轨道内顺序返回事件。"""
+        result = []
+        for track in sorted(self.tracks, key=lambda item: (item.order, item.track_id)):
+            result.extend(sorted(
+                track.events,
+                key=lambda event: (
+                    event.timeline_interval.start,
+                    event.order,
+                    event.resource_id,
+                ),
+            ))
+        return tuple(result)
