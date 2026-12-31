@@ -83,6 +83,16 @@ def _optional_fraction(value, label: str) -> Fraction | None:
     return result
 
 
+def _optional_timestamp(value, label: str) -> Fraction | None:
+    """解析可为零或负数的流起始时间戳。"""
+    if value in (None, "", "N/A"):
+        return None
+    try:
+        return Fraction(str(value))
+    except (ValueError, ZeroDivisionError) as exc:
+        raise MediaProbeOutputError(f"FFprobe {label} 格式非法：{value!r}") from exc
+
+
 def _optional_decimal_fraction(value, label: str) -> Fraction | None:
     if value in (None, "", "N/A"):
         return None
@@ -153,7 +163,7 @@ def _parse_stream(raw_stream: dict, fallback_index: int) -> MediaStreamInfo:
             "frame count",
         ),
         start_pts=_optional_int(raw_stream.get("start_pts"), "start_pts"),
-        start_time=_optional_fraction(raw_stream.get("start_time"), "start_time"),
+        start_time=_optional_timestamp(raw_stream.get("start_time"), "start_time"),
         duration_ts=_optional_int(raw_stream.get("duration_ts"), "duration_ts"),
     )
 
