@@ -3,6 +3,7 @@
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from 媒体引擎 import (
@@ -57,6 +58,26 @@ class RenderExecutionSafetyTests(unittest.TestCase):
                 with self.assertRaises(FSGVideoRenderError):
                     render_fsgvideo(
                         prepared, (), self.capabilities, target)
+        self.assertFalse(target.exists())
+        self.assertEqual(
+            {item.name for item in self.root.iterdir()},
+            {"still.png", "assets.xml"},
+        )
+
+    def test_unsupported_hardlink_filesystem_fails_without_copy_fallback(self):
+        target = self.root / "shared-storage.mp4"
+        def fake_ffmpeg(command, timeout=None):
+            Path(command[-1]).write_bytes(b"verified temporary mp4")
+            return SimpleNamespace(returncode=0)
+        verified = SimpleNamespace(first_stream=lambda _kind: None)
+        with prepare_fsgvideo_assets(self.compiled) as prepared:
+            with patch("FSGVideo.渲染执行.run_command", side_effect=fake_ffmpeg), patch(
+                "FSGVideo.渲染执行._validate_rendered_file", return_value=verified
+            ), patch(
+                "FSGVideo.渲染执行.os.link", side_effect=OSError("Operation not permitted")
+            ):
+                with self.assertRaisesRegex(FSGVideoRenderError, "Termux")
+                    render_fsgvideo(prepared, (), self.capabilities, target)
         self.assertFalse(target.exists())
         self.assertEqual(
             {item.name for item in self.root.iterdir()},
