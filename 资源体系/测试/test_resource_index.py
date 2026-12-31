@@ -57,6 +57,21 @@ class ResourceIndexTests(unittest.TestCase):
         with self.assertRaises(ResourceNotFoundError):
             LocalResourceLocator(index).resolve(1)
 
+    def test_forged_resource_record_is_rejected(self):
+        from 资源体系 import ResourceRecord
+        self.write_index('<资源索引 版本="0.1"><资源 编号="1" 类型="audio" 地址="本地:media/tone.wav"/></资源索引>')
+        index = load_index(self.index_path)
+        forged = ResourceRecord(id=1, type="audio", address="本地:../../outside.wav")
+        with self.assertRaises(ResourceAddressError):
+            LocalResourceLocator(index).resolve(forged)
+
+    def test_contains_rejects_bool_and_non_integer_ids(self):
+        self.write_index('<资源索引 版本="0.1"><资源 编号="1" 类型="audio" 地址="本地:media/tone.wav"/></资源索引>')
+        index = load_index(self.index_path)
+        self.assertIn(1, index)
+        self.assertNotIn(True, index)
+        self.assertNotIn("1", index)
+
     def test_web_resource_is_not_silently_fetched(self):
         self.write_index('<资源索引 版本="0.1"><资源 编号="1" 类型="audio" 地址="网页:https://example.com/a.wav"/></资源索引>')
         with self.assertRaises(ResourceUnsupportedError):
