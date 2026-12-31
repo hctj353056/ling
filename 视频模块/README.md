@@ -31,3 +31,6 @@ FSG 统一媒体体系中的视频支线，当前启动 M5/FSGVideo 设计与复
 - RenderOptions：首版 MP4/libx264/AAC，yuv420p，CRF/preset/音频码率可配置。
 - 调用前使用媒体引擎 query_ffmpeg_capabilities 检查编码器、封装器和滤镜。
 - 当前尚未实现 RenderPlan/实际编码；RenderOptions 只负责配置与能力预检。
+
+
+- prepare_fsgvideo_assets(compiled)：将活动 FSGSVG 场景渲染为临时 PNG，其他资源沿用已验证本地路径；返回 PreparedFSGVideo，需使用 with 或显式 close() 清理临时文件。
