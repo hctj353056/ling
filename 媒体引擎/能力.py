@@ -25,7 +25,7 @@ class FFmpegCapabilityError(FFmpegError):
 
 
 _ENCODER_LINE = re.compile(r"^([A-Z.]{6})\s+([A-Za-z0-9_]+)\s+")
-_MUXER_LINE = re.compile(r"^([.DEd]{3})\s+([A-Za-z0-9_,]+)\s+")
+_MUXER_LINE = re.compile(r"^([.DEd]{1,3})\s+([A-Za-z0-9_,]+)\s+")
 _FILTER_LINE = re.compile(r"^([TSC.]{3})\s+([A-Za-z0-9_]+)\s+")
 
 
