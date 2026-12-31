@@ -17,7 +17,7 @@ _VIDEO_FILTERS = (
 )
 _AUDIO_FILTERS = (
     "atrim", "asetpts", "asettb", "aresample", "volume",
-    "amix", "apad", "adelay", "aformat",
+    "amix", "apad", "adelay", "aformat", "anull",
 )
 
 
