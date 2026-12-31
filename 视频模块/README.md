@@ -34,3 +34,11 @@ FSG 统一媒体体系中的视频支线，当前启动 M5/FSGVideo 设计与复
 
 
 - prepare_fsgvideo_assets(compiled)：将活动 FSGSVG 场景渲染为临时 PNG，其他资源沿用已验证本地路径；返回 PreparedFSGVideo，需使用 with 或显式 close() 清理临时文件。
+
+
+## FFmpeg 渲染计划
+
+- `build_ffmpeg_render_plan(prepared, source_probes, capabilities, options)` 将已准备的本地资源和统一时间轴 IR 编译为不可变 `FFmpegRenderPlan`。
+- `plan.filter_graph` 是 FFmpeg filter graph；`plan.input_arguments` 是输入 argv；`plan.command_arguments(...)` 生成完整命令参数数组。
+- 计划生成不启动 FFmpeg、不写文件；实际执行与安全发布将在后续阶段实现。
+- 首版按轨道层级合成视觉事件，混合音频事件；不自动限幅、归一化或下混。
