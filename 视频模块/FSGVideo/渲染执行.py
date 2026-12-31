@@ -281,8 +281,8 @@ def render_fsgvideo(
                 raise FileExistsError(f"输出文件已存在，不会覆盖：{target}") from None
             except OSError as exc:
                 raise FSGVideoRenderError(
-                    f"无法原子发布 MP4；renameat2(RENAME_NOREPLACE) 执行失败，"
-                    f"硬链接回退也未成功。未降级为非原子复制；请检查目标目录/文件系统。"
+                    f"无法原子发布 MP4；系统未能完成 renameat2(RENAME_NOREPLACE) 或安全回退，"
+                    f"未降级为非原子复制；请检查目标目录/文件系统。"
                     f"Android 11+ 通常提供 Bionic renameat2；详情：{exc}"
                 ) from exc
 
