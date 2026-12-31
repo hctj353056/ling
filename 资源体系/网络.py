@@ -14,6 +14,7 @@ from .异常 import (
     ResourceAddressError, ResourceHTTPError, ResourceNetworkError,
     ResourceSecurityError, ResourceSizeLimitError, ResourceTypeError,
 )
+from .索引 import ResourceIndex, ResourceRecord
 
 
 _DEFAULT_TIMEOUT = (5.0, 20.0)
@@ -175,7 +176,7 @@ def stream_url_to(
 @dataclass(frozen=True)
 class ResolvedNetworkResource:
     """已验证索引记录对应的网络资源；读取不会持久化资源。"""
-    record: object
+    record: ResourceRecord
     timeout: tuple[float, float] = _DEFAULT_TIMEOUT
     max_bytes: int = _DEFAULT_MAX_BYTES
     max_redirects: int = _DEFAULT_MAX_REDIRECTS
@@ -207,7 +208,7 @@ class NetworkResourceLocator:
 
     def __init__(
         self,
-        index,
+        index: ResourceIndex,
         *,
         timeout: tuple[float, float] = _DEFAULT_TIMEOUT,
         max_bytes: int = _DEFAULT_MAX_BYTES,
@@ -219,18 +220,17 @@ class NetworkResourceLocator:
         self.max_bytes = max_bytes
         self.max_redirects = max_redirects
 
-    def resolve(self, resource, *, expected_type: str | None = None) -> ResolvedNetworkResource:
+    def resolve(
+        self, resource: int | ResourceRecord, *, expected_type: str | None = None
+    ) -> ResolvedNetworkResource:
         """解析网络资源引用；不发起请求，只有读取时才访问网络。"""
-        from .索引 import ResourceRecord
-
         if isinstance(resource, bool):
             raise ResourceAddressError("资源引用不能是布尔值")
         if isinstance(resource, int):
             record = self.index.get(resource, expected_type=expected_type)
         elif isinstance(resource, ResourceRecord):
             record = self.index.get(resource.id, expected_type=expected_type)
-            if stored := record != resource:
-                del stored
+            if record != resource:
                 raise ResourceAddressError("资源记录并非来自当前索引表，或内容已不匹配")
         else:
             raise ResourceAddressError("资源引用必须是数字编号或索引记录")
