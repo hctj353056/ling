@@ -10,7 +10,7 @@
 python -m pip install -r 资源体系/requirements.txt
 ```
 
-索引 XML 使用 `defusedxml` 解析器（PSF License）。HTTP(S) 网络请求使用 Microsoft AntiSSRF Python（MIT，固定 1.0.0）和 Requests 适配；具体依赖见 `requirements.txt`。
+索引 XML 使用 `defusedxml` 解析器（PSF License）。HTTP(S) 网络请求使用 Microsoft AntiSSRF Python（MIT，固定 1.0.0）和 Requests 适配。文件头类型识别使用 `filetype` 1.2.0（MIT，纯 Python）；它只提供格式线索，不是安全扫描器。具体依赖见 `requirements.txt`。
 
 ## 当前实现
 
@@ -18,6 +18,8 @@ python -m pip install -r 资源体系/requirements.txt
 - `ResourceIndex.get(id, expected_type=None)`：按稳定数字编号查询资源，可校验预期资源类型。
 - `LocalResourceLocator(index).resolve(id)`：解析索引文件目录内的本地资源，校验符号链接最终目标没有越出资源根目录。
 - `ResolvedLocalResource.open()`：以二进制只读方式打开已定位的本地文件。\n- `NetworkResourceLocator(index).resolve(id)`：解析网络资源记录；不会立即联网。\n- `ResolvedNetworkResource.open()` / `read_bytes()`：通过 AntiSSRF 会话读取 HTTP(S) 直接资源，返回内存二进制句柄/字节。
+- `ResolvedNetworkResource.stream_to(fileobj)`：安全地把网络响应流式写入调用方已打开的二进制句柄。
+- `ResourceImporter(resource_root).import_url(url, relative_path, expected_type=None)`：显式导入 HTTP(S) 直接资源，返回 `ImportReport`，包含本地相对路径、SHA-256、原始/最终 URL、UTC 时间、字节数及媒体类型信息。
 
 ## 最小用法
 
