@@ -1,0 +1,2 @@
+-r ../资源体系/requirements.txt
+resvg_py==0.6.0
