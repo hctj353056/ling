@@ -46,6 +46,9 @@ class MediaStreamInfo:
     nominal_frame_rate: Fraction | None
     channel_layout: str | None = None
     frame_count: int | None = None
+    start_pts: int | None = None
+    start_time: Fraction | None = None
+    duration_ts: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,6 +152,9 @@ def _parse_stream(raw_stream: dict, fallback_index: int) -> MediaStreamInfo:
              else raw_stream.get("nb_frames")),
             "frame count",
         ),
+        start_pts=_optional_int(raw_stream.get("start_pts"), "start_pts"),
+        start_time=_optional_fraction(raw_stream.get("start_time"), "start_time"),
+        duration_ts=_optional_int(raw_stream.get("duration_ts"), "duration_ts"),
     )
 
 
