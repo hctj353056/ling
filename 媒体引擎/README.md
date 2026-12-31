@@ -31,3 +31,12 @@
 - frame_pts / sample_pts：将帧号/样本号映射到公共时间基 tick。
 
 时间基工具拒绝 float 输入，避免二进制浮点近似进入精确时间轴。
+
+
+## 统一时间轴 IR
+
+- TimeInterval：左闭右开 [start, end) 秒区间。
+- AudioEvent / VideoEvent：同时记录源素材区间与成品时间区间；第一版要求两者时长相等，不支持变速。
+- ImageEvent / SvgEvent：静态资源，只记录成品时间区间。
+- TimelineTrack：audio 或 visual 轨道，轨道顺序与资源 ID 分离。
+- MediaTimeline：包含总时长、轨道、可选帧率和音频采样率；只做结构验证，不调度、不混音、不合成、不编码。
