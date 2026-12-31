@@ -85,6 +85,7 @@ class RenderExecutionSafetyTests(unittest.TestCase):
 
     def test_unsupported_atomic_publish_fails_without_copy_fallback(self):
         target = self.root / "shared-storage.mp4"
+
         def fake_ffmpeg(command, timeout=None):
             Path(command[-1]).write_bytes(b"verified temporary mp4")
             return SimpleNamespace(returncode=0)
