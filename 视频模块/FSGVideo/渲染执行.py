@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+import ctypes
+import errno
 import os
 from pathlib import Path
 import tempfile
@@ -19,6 +21,44 @@ from .渲染计划 import RenderInput, build_ffmpeg_render_plan
 from .渲染选项 import RenderOptions
 from .资源准备 import PreparedFSGVideo
 
+
+def _atomic_rename_no_replace(source: Path, target: Path) -> str:
+    """原子发布且不覆盖目标；优先使用 renameat2(RENAME_NOREPLACE)。"""
+    if os.name == "nt":
+        os.rename(source, target)
+        return "rename"
+
+    renameat2 = None
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        renameat2 = getattr(libc, "renameat2", None)
+    except OSError:
+        pass
+
+    if renameat2 is not None:
+        renameat2.argtypes = [
+            ctypes.c_int, ctypes.c_char_p,
+            ctypes.c_int, ctypes.c_char_p, ctypes.c_uint,
+        ]
+        renameat2.restype = ctypes.c_int
+        result = renameat2(
+            -100, os.fsencode(source), -100, os.fsencode(target), 1
+        )
+        if result == 0:
+            return "renameat2_noreplace"
+        error_number = ctypes.get_errno()
+        if error_number == errno.EEXIST:
+            raise FileExistsError(error_number, os.strerror(error_number), str(target))
+        unsupported = {errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP}
+        if hasattr(errno, "ENOTSUP"):
+            unsupported.add(errno.ENOTSUP)
+        if error_number not in unsupported:
+            raise OSError(error_number, os.strerror(error_number), str(target))
+
+    # macOS/旧 Linux 等没有 renameat2 时，尝试同文件系统硬链接。
+    # Android 普通应用受 SELinux 禁止硬链接，失败时由调用方明确报告。
+    os.link(source, target)
+    return "hardlink_noreplace"
 
 @dataclass(frozen=True, slots=True)
 class RenderResult:
@@ -38,6 +78,7 @@ class RenderResult:
     sample_rate_hz: int
     render_options: RenderOptions
     inputs: tuple[RenderInput, ...]
+    publication_method: str
 
     def to_dict(self) -> dict:
         """返回可 JSON 序列化的构建报告；不自动写入文件。"""
@@ -53,6 +94,7 @@ class RenderResult:
                 "frame_count": self.frame_count,
                 "audio_sample_count": self.audio_sample_count,
                 "file_size_bytes": self.file_size_bytes,
+            "publication_method": self.publication_method,
             },
             "video": {
                 "width": self.width,
@@ -175,8 +217,8 @@ def render_fsgvideo(
 ) -> RenderResult:
     """执行 FFmpeg 渲染；验证临时 MP4 后再原子发布到目标路径。
 
-    默认不覆盖现有文件。临时文件与目标文件位于同一文件系统；
-    不支持原子硬链接发布的文件系统会明确失败，不降级为非原子复制。
+    默认不覆盖现有文件。优先使用 renameat2(RENAME_NOREPLACE) 原子发布；
+    不支持时尝试硬链接 no-clobber，所有原子方式均不可用时明确失败。
     """
     if not isinstance(overwrite, bool):
         raise TypeError("overwrite 必须是 bool")
@@ -230,15 +272,18 @@ def render_fsgvideo(
             try:
                 if overwrite:
                     os.replace(temporary_output, target)
+                    publication_method = "replace"
                 else:
-                    # 同一文件系统内创建硬链接是原子的，且不会覆盖竞争写入者。
-                    os.link(temporary_output, target)
+                    publication_method = _atomic_rename_no_replace(
+                        temporary_output, target
+                    )
             except FileExistsError:
                 raise FileExistsError(f"输出文件已存在，不会覆盖：{target}") from None
             except OSError as exc:
                 raise FSGVideoRenderError(
-                    f"无法原子发布 MP4；此文件系统可能不支持硬链接。请改用支持硬链接的目录；"
-                    f"Termux 建议输出到私有 $HOME，避免 ~/storage 公共共享目录。详情：{exc}"
+                    f"无法原子发布 MP4；系统不支持 renameat2(RENAME_NOREPLACE)，"
+                    f"且硬链接回退不可用。请改用支持原子 no-clobber 重命名的目录。"
+                    f"Android 11+ 通常提供 Bionic renameat2；详情：{exc}"
                 ) from exc
 
     except (FSGVideoRenderError, FileExistsError):
@@ -262,4 +307,5 @@ def render_fsgvideo(
         sample_rate_hz=prepared.compiled.document.audio_sample_rate_hz,
         render_options=effective_options,
         inputs=plan.inputs,
+        publication_method=publication_method,
     )
