@@ -4,17 +4,20 @@ from .异常 import (
     ResourceError, ResourceIndexError, ResourceNotFoundError,
     ResourceTypeError, ResourceAddressError, ResourceSecurityError,
     ResourceUnsupportedError, ResourceNetworkError, ResourceHTTPError,
-    ResourceSizeLimitError,
+    ResourceSizeLimitError, ResourceImportError, ResourceConflictError,
+    ResourceContentTypeError,
 )
 from .索引 import ResourceIndex, ResourceRecord, load_index
 from .定位 import LocalResourceLocator, ResolvedLocalResource
 from .网络 import NetworkResourceLocator, ResolvedNetworkResource
+from .导入 import ResourceImporter, ImportReport
 
 __all__ = [
     "ResourceError", "ResourceIndexError", "ResourceNotFoundError",
     "ResourceTypeError", "ResourceAddressError", "ResourceSecurityError",
     "ResourceUnsupportedError", "ResourceNetworkError", "ResourceHTTPError",
-    "ResourceSizeLimitError", "ResourceIndex", "ResourceRecord",
+    "ResourceSizeLimitError", "ResourceImportError", "ResourceConflictError",
+    "ResourceContentTypeError", "ResourceIndex", "ResourceRecord",
     "load_index", "LocalResourceLocator", "ResolvedLocalResource",
-    "NetworkResourceLocator", "ResolvedNetworkResource",
+    "NetworkResourceLocator", "ResolvedNetworkResource", "ResourceImporter", "ImportReport",
 ]
