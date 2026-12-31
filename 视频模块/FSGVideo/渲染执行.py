@@ -15,7 +15,7 @@ from 媒体引擎 import (
 
 from .异常 import FSGVideoRenderError
 from .探测 import SourceProbe
-from .渲染计划 import build_ffmpeg_render_plan
+from .渲染计划 import RenderInput, build_ffmpeg_render_plan
 from .渲染选项 import RenderOptions
 from .资源准备 import PreparedFSGVideo
 
@@ -31,6 +31,64 @@ class RenderResult:
     audio_channel_layout: str | None
     ffmpeg_version: str
     ffmpeg_license_kind: str
+    ffmpeg_configuration: str
+    width: int
+    height: int
+    frame_rate: Fraction
+    sample_rate_hz: int
+    render_options: RenderOptions
+    inputs: tuple[RenderInput, ...]
+
+    def to_dict(self) -> dict:
+        """返回可 JSON 序列化的构建报告；不自动写入文件。"""
+        options = self.render_options
+        return {
+            "schema_version": "fsgvideo-render-report/0.1",
+            "output": {
+                "path": str(self.output_path),
+                "duration": {
+                    "numerator": self.duration.numerator,
+                    "denominator": self.duration.denominator,
+                },
+                "frame_count": self.frame_count,
+                "audio_sample_count": self.audio_sample_count,
+                "file_size_bytes": self.file_size_bytes,
+            },
+            "video": {
+                "width": self.width,
+                "height": self.height,
+                "frame_rate": f"{self.frame_rate.numerator}/{self.frame_rate.denominator}",
+            },
+            "audio": {
+                "sample_rate_hz": self.sample_rate_hz,
+                "sample_count": self.audio_sample_count,
+                "channel_layout": self.audio_channel_layout,
+            },
+            "encoding": {
+                "container": options.container,
+                "video_codec": options.video_codec,
+                "audio_codec": options.audio_codec,
+                "pixel_format": options.pixel_format,
+                "crf": options.crf,
+                "preset": options.preset,
+                "audio_bitrate_kbps": options.audio_bitrate_kbps,
+                "faststart": options.faststart,
+            },
+            "ffmpeg": {
+                "version": self.ffmpeg_version,
+                "configuration": self.ffmpeg_configuration,
+                "license_kind": self.ffmpeg_license_kind,
+            },
+            "inputs": [
+                {
+                    "resource_id": item.resource_id,
+                    "kind": item.kind,
+                    "path": str(item.path),
+                    "input_index": item.input_index,
+                }
+                for item in self.inputs
+            ],
+        }
 
 
 def _validate_rendered_file(
@@ -138,8 +196,9 @@ def render_fsgvideo(
         if not overwrite:
             raise FileExistsError(f"输出文件已存在，不会覆盖：{target}")
 
+    effective_options = RenderOptions() if options is None else options
     plan = build_ffmpeg_render_plan(
-        prepared, source_probes, capabilities, options
+        prepared, source_probes, capabilities, effective_options
     )
     try:
         with tempfile.TemporaryDirectory(
@@ -195,4 +254,11 @@ def render_fsgvideo(
         audio_channel_layout=actual_audio_layout,
         ffmpeg_version=capabilities.version,
         ffmpeg_license_kind=capabilities.license_kind,
+        ffmpeg_configuration=capabilities.configuration,
+        width=prepared.compiled.document.width,
+        height=prepared.compiled.document.height,
+        frame_rate=prepared.compiled.document.frame_rate,
+        sample_rate_hz=prepared.compiled.document.audio_sample_rate_hz,
+        render_options=effective_options,
+        inputs=plan.inputs,
     )
