@@ -55,6 +55,7 @@ class FSGVideoDocument:
     background: str
     timeline: MediaTimeline
     resource_ids: tuple[int, ...]
+    resource_types: tuple[tuple[int, str], ...]
 
 
 def _parse_integer(value: str, label: str, *, positive: bool = False) -> int:
@@ -189,6 +190,7 @@ def parse_fsgvideo(xml_text: str) -> FSGVideoDocument:
     track_ids = set()
     track_orders = {"音频": set(), "视觉": set()}
     resource_ids = []
+    resource_types = {}
     total_events = 0
 
     for track_element in root:
@@ -224,9 +226,16 @@ def parse_fsgvideo(xml_text: str) -> FSGVideoDocument:
                     f"{track_kind}轨道不允许出现 {event_element.tag!r}"
                 )
             event, resource_id = _parse_event(event_element, track_id, duration)
-            if resource_id in ():
-                raise FSGVideoError("内部资源编号错误")
             resource_ids.append(resource_id)
+            expected_type = {
+                "音频": "audio", "视频": "video", "图像": "image",
+                "矢量场景": "document",
+            }[event_element.tag]
+            previous_type = resource_types.setdefault(resource_id, expected_type)
+            if previous_type != expected_type:
+                raise FSGVideoError(
+                    f"同一资源编号 {resource_id} 被用于不同媒体类型"
+                )
             event_order = _parse_integer(event_element.attrib["顺序"], "事件顺序")
             if event_order in event_orders:
                 raise FSGVideoError(f"轨道 {track_id} 的事件顺序重复：{event_order}")
@@ -261,4 +270,5 @@ def parse_fsgvideo(xml_text: str) -> FSGVideoDocument:
         background=background,
         timeline=timeline,
         resource_ids=tuple(dict.fromkeys(resource_ids)),
+        resource_types=tuple(sorted(resource_types.items())),
     )
