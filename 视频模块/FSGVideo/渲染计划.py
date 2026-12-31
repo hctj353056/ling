@@ -239,7 +239,6 @@ def build_ffmpeg_render_plan(
     current_base = "base0"
     for number, event in enumerate(visual_events):
         source = input_by_id[event.resource_id]
-        source_label = f"vsrc{number}"
         output_label = f"v{number}"
         if event.kind == "video":
             interval = event.source_interval
@@ -313,7 +312,7 @@ def build_ffmpeg_render_plan(
     elif len(audio_labels) > 1:
         graph.append(
             "".join(audio_labels)
-            f"amix=inputs={len(audio_labels)}:duration=longest:"
+            + f"amix=inputs={len(audio_labels)}:duration=longest:"
             "dropout_transition=0:normalize=0,"
             f"atrim=end_sample={sample_count},asetpts=PTS-STARTPTS[aout]"
         )
