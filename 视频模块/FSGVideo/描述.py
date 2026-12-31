@@ -25,11 +25,11 @@ MAX_WIDTH = 8192
 MAX_HEIGHT = 8192
 MAX_PIXELS = 40_000_000
 
-_INTEGER_RE = re.compile(r"(?:0|[1-9][0-9]*)\\Z")
-_POSITIVE_INTEGER_RE = re.compile(r"[1-9][0-9]*\\Z")
-_TRACK_ID_RE = re.compile(r"[^\\s\\x00-\\x1f]{1,128}\\Z")
-_BACKGROUND_RE = re.compile(r"#[0-9A-Fa-f]{6}\\Z")
-_SAMPLE_RATE_RE = re.compile(r"([1-9][0-9]*)Hz\\Z")
+_INTEGER_RE = re.compile(r"(?:0|[1-9][0-9]*)\Z")
+_POSITIVE_INTEGER_RE = re.compile(r"[1-9][0-9]*\Z")
+_TRACK_ID_RE = re.compile(r"[^\s\x00-\x1f]{1,128}\Z")
+_BACKGROUND_RE = re.compile(r"#[0-9A-Fa-f]{6}\Z")
+_SAMPLE_RATE_RE = re.compile(r"([1-9][0-9]*)Hz\Z")
 
 _ROOT_ATTRS = {
     "版本", "索引表", "宽", "高", "帧率", "音频采样率", "时长", "背景",
