@@ -1,1 +1,1 @@
--r ../资源体系/requirements.txt
+-r ../图像模块/requirements.txt
