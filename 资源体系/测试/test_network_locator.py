@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 """网络资源定位器测试；不依赖真实公网服务。"""
+import socket
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+import requests
 
 from AntiSSRF import AntiSSRFError, PolicyConfigOptions
 
@@ -162,6 +165,43 @@ class NetworkResourceLocatorTests(unittest.TestCase):
             with self.assertRaises(ResourceSecurityError):
                 self.locator(max_redirects=1).resolve(7).read_bytes()
         self.assertEqual(len(session.calls), 2)
+
+
+    def test_real_antissrf_adapter_pins_validated_public_ip(self):
+        from 资源体系.网络 import _new_secure_session
+        session = _new_secure_session()
+        try:
+            adapter = session.get_adapter("https://example.com/audio.wav")
+            request = requests.Request("GET", "https://example.com/audio.wav").prepare()
+            dns_answer = [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("8.8.8.8", 443))]
+            with patch("AntiSSRF._antissrf_agent.socket.getaddrinfo", return_value=dns_answer):
+                host_params, pool_kwargs = adapter.build_connection_pool_key_attributes(request, verify=True, cert=None)
+            self.assertEqual(host_params["host"], "8.8.8.8")
+            self.assertEqual(request.headers["Host"], "example.com")
+            self.assertEqual(pool_kwargs["server_hostname"], "example.com")
+            self.assertEqual(pool_kwargs["assert_hostname"], "example.com")
+        finally:
+            session.close()
+
+    def test_real_antissrf_adapter_blocks_private_and_mixed_dns_answers(self):
+        from 资源体系.网络 import _new_secure_session
+        session = _new_secure_session()
+        try:
+            adapter = session.get_adapter("https://example.com/audio.wav")
+            request = requests.Request("GET", "https://example.com/audio.wav").prepare()
+            private_answer = [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("127.0.0.1", 443))]
+            with patch("AntiSSRF._antissrf_agent.socket.getaddrinfo", return_value=private_answer):
+                with self.assertRaises(AntiSSRFError):
+                    adapter.build_connection_pool_key_attributes(request, verify=True, cert=None)
+            mixed_answers = [
+                (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("8.8.8.8", 443)),
+                (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("10.0.0.1", 443)),
+            ]
+            with patch("AntiSSRF._antissrf_agent.socket.getaddrinfo", return_value=mixed_answers):
+                with self.assertRaises(AntiSSRFError):
+                    adapter.build_connection_pool_key_attributes(request, verify=True, cert=None)
+        finally:
+            session.close()
 
 
 if __name__ == "__main__":
