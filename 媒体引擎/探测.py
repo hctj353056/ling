@@ -45,6 +45,7 @@ class MediaStreamInfo:
     average_frame_rate: Fraction | None
     nominal_frame_rate: Fraction | None
     channel_layout: str | None = None
+    frame_count: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,6 +143,10 @@ def _parse_stream(raw_stream: dict, fallback_index: int) -> MediaStreamInfo:
             raw_stream.get("channel_layout")
             if isinstance(raw_stream.get("channel_layout"), str) else None
         ),
+        frame_count=_optional_int(
+            raw_stream.get("nb_read_frames", raw_stream.get("nb_frames")),
+            "frame count", positive=True,
+        ),
     )
 
 
@@ -150,8 +155,11 @@ def probe_media(
     *,
     ffprobe_binary: str | Path | None = None,
     timeout: float = 30,
+    count_frames: bool = False,
 ) -> MediaInfo:
-    """执行 ffprobe -show_streams -show_format，返回精确媒体元数据。"""
+    """执行 ffprobe 元数据探测；count_frames=True 时实际解码计数帧数。"""
+    if not isinstance(count_frames, bool):
+        raise TypeError("count_frames 必须是 bool")
     try:
         source = Path(path).resolve(strict=True)
     except (OSError, RuntimeError) as exc:
@@ -163,10 +171,11 @@ def probe_media(
             str(ffprobe_binary) if ffprobe_binary is not None
             else require_executable("ffprobe")
         )
-        result = run_command([
-            executable, "-v", "error", "-show_streams", "-show_format",
-            "-of", "json", source,
-        ], timeout=timeout)
+        command = [executable, "-v", "error"]
+        if count_frames:
+            command.append("-count_frames")
+        command.extend(["-show_streams", "-show_format", "-of", "json", source])
+        result = run_command(command, timeout=timeout)
     except ExternalToolNotFoundError as exc:
         raise MediaProbeNotFoundError("未找到 ffprobe") from exc
     except ExternalToolTimeoutError as exc:
