@@ -15,7 +15,7 @@ VIDEO_FILTERS = {
 }
 AUDIO_FILTERS = {
     "atrim", "asetpts", "asettb", "aresample", "volume",
-    "amix", "apad", "adelay", "aformat",
+    "amix", "apad", "adelay", "aformat", "anull",
 }
 
 
