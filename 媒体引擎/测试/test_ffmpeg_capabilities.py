@@ -38,7 +38,8 @@ class FFmpegCapabilityTests(unittest.TestCase):
             " T.. = Timeline support\n"
             " ... null Null filter\n"
             " ..C overlay Overlay video\n"
-            " TSC trim Trim input\n"\n            "AV.. scale_cuda CUDA scale filter\n"
+            " TSC trim Trim input\n"
+            " AV.. scale_cuda CUDA scale filter\n"
         )
         self.assertEqual(parse_filter_list(output), frozenset({"null", "overlay", "trim", "scale_cuda"}))
 
