@@ -57,7 +57,7 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`、`render-fsg`。GitHub Actions 当前 49 项测试中 47 项通过、2 项跳过（FFmpeg/ffprobe 可选路径未安装）；FSGSound 时间轴描述语言的解析与调度测试已纳入。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`、`render-fsg`。最新主 CI run 53001747966（run 739）成功：声音模块 64 项测试、统一资源体系 40 项、媒体引擎 51 项、FSGSVG 18 项、FSGVideo 60 项全部通过，Python compileall 成功。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
 
 研究命令示例（在声音模块目录执行）：
 
@@ -68,6 +68,7 @@ python main.py experiment-chebyshev experiment-3.json
 python main.py fit-chebyshev input.wav model.npz --repair-candidates
 python main.py detect-transients input.wav transients.json --count 16
 python main.py extract-transients input.wav clips/ --count 16 --before 0.03 --after 0.4 --fit
+python main.py render-fsg scene.fsg output.wav --encoding PCM_24
 ```
 
 `--repair-candidates` 只对孤立异常点提出候选；重新拟合后只有当对原始输入的误差确实下降才采用。瞬态输出仍是候选事件，不是鼓点/节拍分类。
