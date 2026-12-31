@@ -66,7 +66,12 @@ class ResourceIndex:
         return record
 
     def __contains__(self, resource_id: object) -> bool:
-        return resource_id in self._records
+        return (
+            isinstance(resource_id, int)
+            and not isinstance(resource_id, bool)
+            and resource_id >= 0
+            and resource_id in self._records
+        )
 
 
 def _validate_address(address: str) -> None:
