@@ -128,6 +128,50 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             rms = (sum(sample * sample for sample in samples) / len(samples)) ** 0.5
             self.assertGreater(rms, 100)
 
+            decoded_audio = run_command([
+                capabilities.executable, "-hide_banner", "-loglevel", "error",
+                "-i", output_path, "-map", "0:a:0",
+                "-f", "s16le", "-acodec", "pcm_s16le", "pipe:1",
+            ], timeout=30).stdout
+            all_samples = array("h")
+            all_samples.frombytes(
+                decoded_audio[:len(decoded_audio) - len(decoded_audio) % 2]
+            )
+            first_audible = next(
+                index for index, sample in enumerate(all_samples)
+                if abs(sample) > 1000
+            )
+            audio_onset = first_audible / 48000
+            self.assertLess(abs(audio_onset - 1.0), 0.05)
+
+            ffprobe = find_executable("ffprobe")
+            packet_fields = "packet=pts,dts,pts_time,dts_time"
+            video_packet_json = run_command([
+                ffprobe, "-v", "error", "-select_streams", "v:0",
+                "-show_packets", "-show_entries", packet_fields,
+                "-of", "json", output_path,
+            ], timeout=30).stdout
+            audio_packet_json = run_command([
+                ffprobe, "-v", "error", "-select_streams", "a:0",
+                "-show_packets", "-show_entries", packet_fields,
+                "-of", "json", output_path,
+            ], timeout=30).stdout
+            video_packets = json.loads(video_packet_json)["packets"]
+            audio_packets = json.loads(audio_packet_json)["packets"]
+            video_dts = [int(packet["dts"]) for packet in video_packets]
+            video_pts = [int(packet["pts"]) for packet in video_packets]
+            audio_dts = [int(packet["dts"]) for packet in audio_packets]
+            audio_pts = [int(packet["pts"]) for packet in audio_packets]
+            self.assertTrue(all(b > a for a, b in zip(video_dts, video_dts[1:])))
+            self.assertTrue(all(b > a for a, b in zip(audio_dts, audio_dts[1:])))
+            self.assertEqual(len(set(video_pts)), 90)
+            self.assertEqual(min(video_pts), 0)
+            self.assertTrue(all(b > a for a, b in zip(audio_pts, audio_pts[1:])))
+            self.assertEqual(video_stream.start_time, 0)
+            self.assertIsNotNone(video_stream.duration_ts)
+            self.assertIsNotNone(video_stream.time_base)
+            self.assertLess(abs(audio_onset - 1.0), 0.05)
+
 
 
     def test_video_only_render_omits_audio_stream(self):
