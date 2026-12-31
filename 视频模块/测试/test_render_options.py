@@ -70,6 +70,23 @@ class FSGVideoRenderOptionsTests(unittest.TestCase):
                 capabilities(filters=VIDEO_FILTERS), has_audio=True
             )
 
+    def test_only_the_audio_combiner_used_by_event_count_is_required(self):
+        base_filters = VIDEO_FILTERS | {
+            "atrim", "asetpts", "aresample", "volume", "apad", "adelay",
+        }
+        multi = capabilities(filters=base_filters | {"amix"})
+        RenderOptions().validate_capabilities(
+            multi, has_audio=True, audio_event_count=2
+        )
+        single = capabilities(filters=base_filters | {"anull"})
+        RenderOptions().validate_capabilities(
+            single, has_audio=True, audio_event_count=1
+        )
+        with self.assertRaises(FFmpegCapabilityError):
+            RenderOptions().validate_capabilities(
+                single, has_audio=True, audio_event_count=2
+            )
+
     def test_output_arguments(self):
         options = RenderOptions(crf=20, preset="slow", audio_bitrate_kbps=256)
         self.assertEqual(
