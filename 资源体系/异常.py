@@ -34,7 +34,7 @@ class ResourceSizeLimitError(ResourceSecurityError):
 class ResourceImportError(ResourceError, OSError):
     """显式资源导入失败。"""
 
-class ResourceConflictError(ResourceImportError, FileExistsError):
+class ResourceConflictError(ResourceImportError):
     """导入目标已存在，拒绝覆盖。"""
 
 class ResourceContentTypeError(ResourceImportError, ValueError):
