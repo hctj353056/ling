@@ -12,8 +12,8 @@ FSG 统一媒体体系中的视频支线，当前启动 M5/FSGVideo 设计与复
 
 ## 当前状态
 
-- 已完成 M5.1 通用外部工具层和 M5.2 有理数时间基/Timeline IR；M5.3 FSGVideo 0.1 解析与本地资源绑定首版已实现，CI 验收中。
-- 当前解析 FSGVideo 0.1 并编译到共享 Timeline IR；下一步补充 ffprobe 源媒体探测和 FFmpeg 渲染/封装。
+- 已完成 M5.1 通用外部工具层和 M5.2 有理数时间基/Timeline IR；M5.3 FSGVideo 0.1 解析与本地资源绑定、M5.4 FFprobe 源区间验证已通过 CI。
+- 当前解析 FSGVideo 0.1 并编译到共享 Timeline IR；下一步补充真实 FFprobe smoke test，并建立 FFmpeg 渲染/封装流程。
 - 依赖调查：依赖登记表.md。
 - 工程计划：工程计划.md。
 - 规范草案：FSGVideo/规范.md。
