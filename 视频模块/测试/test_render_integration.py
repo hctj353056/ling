@@ -91,6 +91,10 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
                 self.assertEqual(report["video"]["width"], 640)
                 self.assertEqual(len(report["inputs"]), 4)
                 self.assertEqual(report["ffmpeg"]["version"], capabilities.version)
+                self.assertIn(
+                    report["output"]["publication_method"],
+                    {"renameat2_noreplace", "hardlink_noreplace", "rename"},
+                )
                 with self.assertRaises(FileExistsError):
                     render_fsgvideo(prepared, probes, capabilities, output_path)
 
