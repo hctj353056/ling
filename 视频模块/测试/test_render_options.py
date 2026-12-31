@@ -50,6 +50,16 @@ class FSGVideoRenderOptionsTests(unittest.TestCase):
         caps = capabilities(encoders={"libx264"}, filters=VIDEO_FILTERS)
         RenderOptions().validate_capabilities(caps, has_audio=False)
 
+    def test_background_only_does_not_require_visual_event_filters(self):
+        caps = capabilities(filters={"color", "fps", "format"})
+        RenderOptions().validate_capabilities(
+            caps, has_audio=False, audio_event_count=0, visual_event_count=0
+        )
+        with self.assertRaises(FFmpegCapabilityError):
+            RenderOptions().validate_capabilities(
+                caps, has_audio=False, audio_event_count=0, visual_event_count=1
+            )
+
     def test_missing_video_encoder_or_muxer_is_rejected(self):
         with self.assertRaises(FFmpegCapabilityError):
             RenderOptions().validate_capabilities(
