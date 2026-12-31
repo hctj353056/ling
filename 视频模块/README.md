@@ -42,3 +42,14 @@ FSG 统一媒体体系中的视频支线，当前启动 M5/FSGVideo 设计与复
 - `plan.filter_graph` 是 FFmpeg filter graph；`plan.input_arguments` 是输入 argv；`plan.command_arguments(...)` 生成完整命令参数数组。
 - 计划生成不启动 FFmpeg、不写文件；实际执行与安全发布将在后续阶段实现。
 - 首版按轨道层级合成视觉事件，混合音频事件；不自动限幅、归一化或下混。
+
+
+## 正式渲染
+
+`render_fsgvideo(prepared, source_probes, capabilities, output_path, options=None, overwrite=False, timeout=600)` 执行 FFmpeg 并返回 RenderResult。
+
+- 只在临时 MP4 通过 FFprobe 成品检查后发布。
+- 默认拒绝覆盖已有目标；overwrite=True 才允许原子替换。
+- 输出目录必须预先存在，输出扩展名必须为 .mp4。
+- 不支持原子硬链接发布的文件系统会明确失败，不会退化为复制。
+- 成品帧数会通过 FFprobe 实际解码统计；长视频会增加验证耗时。
