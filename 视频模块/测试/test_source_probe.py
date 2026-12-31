@@ -34,7 +34,7 @@ class FSGVideoSourceProbeTests(unittest.TestCase):
     def xml(self, events=None):
         if events is None:
             events = (
-                '<音频 素材号="1" 源开始="0s" 源结束="3s" 开始="0s" 顺序="0"/>'
+                '<音频 素材号="1" 源开始="0s" 源结束="3s" 开始="0s" 顺序="0"/>|'
                 '<视频 素材号="2" 源开始="0s" 源结束="2s" 开始="0s" 顺序="0"/>'
             )
         audio_track = (
