@@ -156,7 +156,7 @@ class FSGVideoSourceProbeTests(unittest.TestCase):
             audio.setnchannels(1)
             audio.setsampwidth(2)
             audio.setframerate(8000)
-            audio.writeframes(b"\\x00\\x00" * 800)
+            audio.writeframes(b"\x00\x00" * 800)
         events = (
             '<音频 素材号="1" 源开始="0s" 源结束="0.05s" 开始="0s" 顺序="0"/>'
         )
