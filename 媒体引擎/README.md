@@ -47,3 +47,6 @@
 - probe_media(path)：通过 FFprobe JSON 读取流类型、编码、time_base、duration_ts、宽高、帧率、采样率和声道数。
 - 优先用 duration_ts × time_base 计算精确流时长；缺失时回退到十进制 duration 并转换为 Fraction。
 - 探测只读元数据，不解码整段媒体。
+
+
+CI 会临时安装系统 FFmpeg/FFprobe 运行真实媒体元数据 smoke test；仓库不携带二进制，生产环境需由用户自行安装并确保 PATH 可发现。
