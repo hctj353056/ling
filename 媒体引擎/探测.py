@@ -147,7 +147,10 @@ def probe_media(
     timeout: float = 30,
 ) -> MediaInfo:
     """执行 ffprobe -show_streams -show_format，返回精确媒体元数据。"""
-    source = Path(path).resolve(strict=True)
+    try:
+        source = Path(path).resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise MediaProbeError(f"媒体资源路径不可用：{path}") from exc
     if not source.is_file():
         raise MediaProbeError(f"媒体资源不是普通文件：{source}")
     try:
