@@ -144,8 +144,10 @@ def _parse_stream(raw_stream: dict, fallback_index: int) -> MediaStreamInfo:
             if isinstance(raw_stream.get("channel_layout"), str) else None
         ),
         frame_count=_optional_int(
-            raw_stream.get("nb_read_frames", raw_stream.get("nb_frames")),
-            "frame count", positive=True,
+            (raw_stream.get("nb_read_frames")
+             if raw_stream.get("nb_read_frames") not in (None, "", "N/A")
+             else raw_stream.get("nb_frames")),
+            "frame count",
         ),
     )
 
