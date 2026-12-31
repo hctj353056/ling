@@ -75,7 +75,7 @@ python main.py extract-transients input.wav clips/ --count 16 --before 0.03 --af
 
 ### FSGSound 统一资源索引接入
 
-FSGSound 通过仓库根目录的 `资源体系` 包读取索引。安装声音模块依赖时会一并安装资源体系依赖；从声音模块目录运行 Python 时，需将仓库根目录加入模块搜索路径，例如 Linux/macOS：
+FSGSound 通过仓库根目录的 `资源体系` 包读取索引。安装声音模块依赖时会一并安装资源体系依赖；声音模块现有核心读写层也复用仓库根目录的通用媒体引擎，因此从声音模块目录运行 Python 时，需将仓库根目录加入模块搜索路径，例如 Linux/macOS：
 
 ```bash
 PYTHONPATH=.. python -c 'from FSGSound import compile_fsg; print(compile_fsg(open("scene.fsg", encoding="utf-8").read(), "scene.fsg"))'
