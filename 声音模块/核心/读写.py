@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import soundfile as sf
+
+from 媒体引擎 import (
+    ExternalToolError, ExternalToolNotFoundError,
+    ExternalToolProcessError, ExternalToolTimeoutError,
+    find_executable, run_command,
+)
 
 from .数据模型 import AudioData
 from .异常 import (
@@ -31,18 +36,19 @@ from .异常 import (
 
 def _run(command: list[str], timeout: int = 120) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(command, check=True, capture_output=True, timeout=timeout)
-    except FileNotFoundError as exc:
+        return run_command(command, timeout=timeout)
+    except ExternalToolNotFoundError as exc:
         raise AudioUnsupportedError("未找到所需的 FFmpeg/ffprobe 可执行程序") from exc
-    except subprocess.CalledProcessError as exc:
-        detail = (exc.stderr or b"").decode("utf-8", errors="replace").strip()
-        raise AudioFormatError(detail[-2000:] or "外部音频组件执行失败") from exc
-    except subprocess.TimeoutExpired as exc:
+    except ExternalToolProcessError as exc:
+        raise AudioFormatError(str(exc) or "外部音频组件执行失败") from exc
+    except ExternalToolTimeoutError as exc:
         raise AudioDecodeError("音频处理超时") from exc
+    except ExternalToolError as exc:
+        raise AudioFormatError(f"外部音频组件执行失败：{exc}") from exc
 
 
 def _ffprobe(path: Path) -> dict[str, Any]:
-    if shutil.which("ffprobe") is None:
+    if find_executable("ffprobe") is None:
         raise AudioUnsupportedError("soundfile 无法读取该格式，且 ffprobe 不可用")
     result = _run([
         "ffprobe", "-v", "error", "-select_streams", "a:0",
@@ -187,7 +193,7 @@ def read_audio(
     except AudioValidationError:
         raise
     except (sf.LibsndfileError, RuntimeError, OSError, ValueError) as primary_error:
-        if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
+        if find_executable("ffmpeg") is None or shutil.which("ffprobe") is None:
             raise AudioDecodeError(
                 f"soundfile 解码失败，且 FFmpeg/ffprobe 不可用：{primary_error}"
             ) from primary_error
