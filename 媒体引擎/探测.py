@@ -154,7 +154,7 @@ def probe_media(
     path: str | Path,
     *,
     ffprobe_binary: str | Path | None = None,
-    timeout: float = 30,
+    timeout: float | None = 30,
     count_frames: bool = False,
 ) -> MediaInfo:
     """执行 ffprobe 元数据探测；count_frames=True 时实际解码计数帧数。"""
