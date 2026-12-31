@@ -50,3 +50,11 @@
 
 
 CI 会临时安装系统 FFmpeg/FFprobe 运行真实媒体元数据 smoke test；仓库不携带二进制，生产环境需由用户自行安装并确保 PATH 可发现。
+
+
+## FFmpeg 能力探测
+
+- query_ffmpeg_capabilities()：读取系统 FFmpeg 版本、构建配置、许可证文本、编码器、封装器和滤镜列表。
+- FFmpegCapabilities.require_encoder/muxer/filter：在生成渲染计划前检查指定能力是否存在。
+- 只探测系统已安装程序，不自动下载或安装 FFmpeg。
+- license_kind 是对 FFmpeg -L 输出的粗粒度识别，不替代对具体构建配置和第三方组件许可证的核查。
