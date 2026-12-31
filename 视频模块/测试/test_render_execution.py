@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from 媒体引擎 import (
-    ExternalToolProcessError, FFmpegCapabilities,
+    ExternalToolProcessError, ExternalToolTimeoutError, FFmpegCapabilities,
 )
 from FSGVideo.渲染执行 import _atomic_rename_no_replace
 from FSGVideo import (
@@ -97,6 +97,41 @@ class RenderExecutionSafetyTests(unittest.TestCase):
                 "FSGVideo.渲染执行._atomic_rename_no_replace", side_effect=OSError("Operation not permitted")
             ):
                 with self.assertRaisesRegex(FSGVideoRenderError, "无法原子发布 MP4"):
+                    render_fsgvideo(prepared, (), self.capabilities, target)
+        self.assertFalse(target.exists())
+        self.assertEqual(
+            {item.name for item in self.root.iterdir()},
+            {"still.png", "assets.xml"},
+        )
+
+    def test_render_timeout_cleans_partial_output(self):
+        target = self.root / "timeout.mp4"
+        def fake_timeout(command, timeout=None):
+            Path(command[-1]).write_bytes(b"partial output")
+            raise ExternalToolTimeoutError(tuple(map(str, command)), timeout)
+        with prepare_fsgvideo_assets(self.compiled) as prepared:
+            with patch("FSGVideo.渲染执行.run_command", side_effect=fake_timeout) as mocked:
+                with self.assertRaisesRegex(FSGVideoRenderError, "超时"):
+                    render_fsgvideo(
+                        prepared, (), self.capabilities, target, timeout=0.01
+                    )
+        self.assertEqual(mocked.call_args.kwargs["timeout"], 0.01)
+        self.assertFalse(target.exists())
+        self.assertEqual(
+            {item.name for item in self.root.iterdir()},
+            {"still.png", "assets.xml"},
+        )
+
+    def test_disk_full_cleans_partial_output_and_does_not_publish(self):
+        target = self.root / "disk-full.mp4"
+        def fake_disk_full(command, timeout=None):
+            Path(command[-1]).write_bytes(b"partial output")
+            raise ExternalToolProcessError(
+                tuple(map(str, command)), 1, b"", b"No space left on device"
+            )
+        with prepare_fsgvideo_assets(self.compiled) as prepared:
+            with patch("FSGVideo.渲染执行.run_command", side_effect=fake_disk_full):
+                with self.assertRaisesRegex(FSGVideoRenderError, "No space left"):
                     render_fsgvideo(prepared, (), self.capabilities, target)
         self.assertFalse(target.exists())
         self.assertEqual(
