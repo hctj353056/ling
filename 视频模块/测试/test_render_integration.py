@@ -88,7 +88,7 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             pixel = run_command([
                 capabilities.executable, "-hide_banner", "-loglevel", "error",
                 "-i", output_path, "-ss", "1.5", "-frames:v", "1",
-                "-vf", "crop=1:1:320:240", "-f", "rawvideo",
+                "-vf", "format=rgb24,crop=1:1:320:240", "-f", "rawvideo",
                 "-pix_fmt", "rgb24", "pipe:1",
             ], timeout=30).stdout
             self.assertEqual(len(pixel), 3)
