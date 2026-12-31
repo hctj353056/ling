@@ -60,4 +60,4 @@ FSG 统一媒体体系中的视频支线，当前启动 M5/FSGVideo 设计与复
 
 ## Android / Termux 注意事项
 
-平台限制与当前证据见 [平台兼容性评估](平台兼容性.md)。Termux 建议将输出写入私有 $HOME；公共共享存储不支持硬链接，当前原子 no-clobber 发布会明确失败。当前 profile 使用 libx264 软件编码，尚未接入 MediaCodec 硬件编码。
+平台限制与当前证据见 [平台兼容性评估](平台兼容性.md)。Termux 优先使用 Bionic renameat2(RENAME_NOREPLACE) 完成原子 no-clobber 发布；建议输出到私有 $HOME。公共共享存储可能不支持该标志，且 Android SELinux 禁止硬链接回退，遇到不支持时会明确失败。当前 profile 使用 libx264 软件编码，尚未接入 MediaCodec 硬件编码。
