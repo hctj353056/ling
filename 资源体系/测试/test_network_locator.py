@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from AntiSSRF import AntiSSRFError
+from AntiSSRF import AntiSSRFError, PolicyConfigOptions
 
 from 资源体系 import (
     NetworkResourceLocator, ResourceAddressError, ResourceHTTPError,
@@ -68,6 +68,23 @@ class NetworkResourceLocatorTests(unittest.TestCase):
     def test_resolve_does_not_make_network_request(self):
         resource = self.locator().resolve(7, expected_type="audio")
         self.assertEqual(resource.record.id, 7)
+
+    def test_secure_session_configuration(self):
+        class Session:
+            trust_env = True
+            headers = {}
+
+        session = Session()
+        with patch("资源体系.网络.AntiSSRFPolicy") as policy_class:
+            policy = policy_class.return_value
+            policy.get_antissrf_session.return_value = session
+            from 资源体系.网络 import _new_secure_session
+            result = _new_secure_session()
+        policy_class.assert_called_once_with(PolicyConfigOptions.EXTERNAL_ONLY_LATEST)
+        self.assertTrue(policy.allow_plain_text_http)
+        self.assertIs(result, session)
+        self.assertFalse(result.trust_env)
+        self.assertEqual(result.headers["User-Agent"], "FSG-Resource-System/0.1")
 
     def test_streaming_read_and_manual_redirect(self):
         first = FakeResponse(302, {"Location": "https://cdn.example.com/audio.wav"})
