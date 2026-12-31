@@ -11,10 +11,8 @@ _PRESETS = frozenset({
     "ultrafast", "superfast", "veryfast", "faster", "fast",
     "medium", "slow", "slower", "veryslow",
 })
-_VIDEO_FILTERS = (
-    "color", "scale", "pad", "overlay", "fps", "trim",
-    "setpts", "format",
-)
+_BASE_VIDEO_FILTERS = ("color", "fps", "format")
+_VISUAL_EVENT_FILTERS = ("scale", "pad", "overlay", "trim", "setpts")
 _AUDIO_FILTERS = (
     "atrim", "asetpts", "aresample", "volume",
     "apad", "adelay",
@@ -61,6 +59,7 @@ class RenderOptions:
         *,
         has_audio: bool,
         audio_event_count: int | None = None,
+        visual_event_count: int | None = None,
     ) -> None:
         if not isinstance(capabilities, FFmpegCapabilities):
             raise TypeError("capabilities 必须是 FFmpegCapabilities")
@@ -76,10 +75,21 @@ class RenderOptions:
             raise ValueError("audio_event_count 必须是非负整数")
         if has_audio != (audio_event_count > 0):
             raise ValueError("has_audio 与 audio_event_count 不一致")
+        if visual_event_count is None:
+            visual_event_count = 1
+        if (
+            isinstance(visual_event_count, bool)
+            or not isinstance(visual_event_count, int)
+            or visual_event_count < 0
+        ):
+            raise ValueError("visual_event_count 必须是非负整数")
         capabilities.require_muxer("mp4")
         capabilities.require_encoder(self.video_codec)
-        for filter_name in _VIDEO_FILTERS:
+        for filter_name in _BASE_VIDEO_FILTERS:
             capabilities.require_filter(filter_name)
+        if visual_event_count:
+            for filter_name in _VISUAL_EVENT_FILTERS:
+                capabilities.require_filter(filter_name)
         if has_audio:
             capabilities.require_encoder(self.audio_codec)
             for filter_name in _AUDIO_FILTERS:
