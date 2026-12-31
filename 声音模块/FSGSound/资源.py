@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from 核心.读写 import read_audio
 from 资源体系 import (
     LocalResourceLocator, NetworkResourceLocator, ResourceAddressError,
-    ResourceIndexError, ResourceRecord, load_index, resolve_local_address,
+    ResourceRecord, load_index, resolve_local_address,
 )
 
 from .描述 import FSGDescription, TimelinePlan, compile_timeline, parse_fsg
