@@ -3,10 +3,11 @@
 from fractions import Fraction
 from pathlib import Path
 import tempfile
+import wave
 import unittest
 from unittest.mock import patch
 
-from 媒体引擎 import MediaInfo, MediaProbeError, MediaStreamInfo
+from 媒体引擎 import MediaInfo, MediaProbeError, MediaStreamInfo, find_executable
 from FSGVideo import (
     FSGVideoResourceError, compile_fsgvideo, validate_fsgvideo_sources,
 )
@@ -147,6 +148,22 @@ class FSGVideoSourceProbeTests(unittest.TestCase):
         with patch("FSGVideo.探测.probe_media") as probe:
             self.assertEqual(validate_fsgvideo_sources(compiled), ())
         probe.assert_not_called()
+
+    @unittest.skipUnless(find_executable("ffprobe"), "ffprobe is not installed")
+    def test_real_ffprobe_audio_source_validation(self):
+        wav_path = self.root / "audio.wav"
+        with wave.open(str(wav_path), "wb") as audio:
+            audio.setnchannels(1)
+            audio.setsampwidth(2)
+            audio.setframerate(8000)
+            audio.writeframes(b"\\x00\\x00" * 800)
+        events = (
+            '<音频 素材号="1" 源开始="0s" 源结束="0.05s" 开始="0s" 顺序="0"/>'
+        )
+        compiled = compile_fsgvideo(self.xml(events), self.description_path)
+        results = validate_fsgvideo_sources(compiled)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].duration, Fraction(1, 10))
 
     def test_custom_ffprobe_binary_is_forwarded(self):
         compiled = compile_fsgvideo(self.xml(), self.description_path)
