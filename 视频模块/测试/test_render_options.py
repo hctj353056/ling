@@ -11,11 +11,11 @@ from FSGVideo import RenderOptions
 
 VIDEO_FILTERS = {
     "color", "scale", "pad", "overlay", "fps", "trim",
-    "setpts", "settb", "format",
+    "setpts", "format",
 }
 AUDIO_FILTERS = {
-    "atrim", "asetpts", "asettb", "aresample", "volume",
-    "amix", "apad", "adelay", "aformat", "anull",
+    "atrim", "asetpts", "aresample", "volume",
+    "amix", "apad", "adelay", "anull",
 }
 
 
