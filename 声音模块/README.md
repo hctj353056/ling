@@ -71,3 +71,14 @@ python main.py extract-transients input.wav clips/ --count 16 --before 0.03 --af
 ```
 
 `--repair-candidates` 只对孤立异常点提出候选；重新拟合后只有当对原始输入的误差确实下降才采用。瞬态输出仍是候选事件，不是鼓点/节拍分类。
+
+
+### FSGSound 统一资源索引接入
+
+FSGSound 通过仓库根目录的 `资源体系` 包读取索引。安装声音模块依赖时会一并安装资源体系依赖；从声音模块目录运行 Python 时，需将仓库根目录加入模块搜索路径，例如 Linux/macOS：
+
+```bash
+PYTHONPATH=.. python -c 'from FSGSound import compile_fsg; print(compile_fsg(open("scene.fsg", encoding="utf-8").read(), "scene.fsg"))'
+```
+
+第一版索引表地址为相对于 `.fsg` 文件目录的 `本地:` 相对路径；索引表可引用本地或 HTTP(S) 音频资源。网络音频经安全定位器流式读取到临时文件后解码，临时文件随后清理。
