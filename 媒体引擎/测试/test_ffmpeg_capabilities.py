@@ -26,7 +26,7 @@ class FFmpegCapabilityTests(unittest.TestCase):
     def test_muxer_list_parser(self):
         output = (
             "Muxers:\n"
-            " .E. mp4 MP4 format\n"
+            " E mp4 MP4 format\n"
             " .E. matroska Matroska format\n"
             " D.. mov MOV demuxer\n"
         )
