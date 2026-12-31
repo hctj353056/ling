@@ -9,9 +9,8 @@ from unittest.mock import patch
 import numpy as np
 import soundfile as sf
 
-from 核心.异常 import AudioValidationError
 from FSGSound import compile_fsg, load_fsg_assets
-from 资源体系 import ResourceSecurityError, ResourceTypeError
+from 资源体系 import ResourceNotFoundError, ResourceSecurityError, ResourceTypeError
 
 
 class FSGSoundResourceTests(unittest.TestCase):
@@ -51,7 +50,7 @@ class FSGSoundResourceTests(unittest.TestCase):
 
     def test_missing_resource_id_is_reported(self):
         self.write_index('<资源 编号="2" 类型="audio" 地址="本地:audio/tone.wav"/>')
-        with self.assertRaises(Exception):
+        with self.assertRaises(ResourceNotFoundError):
             compile_fsg(self.xml(1), self.description_path)
 
     def test_non_audio_resource_type_is_rejected(self):
