@@ -104,9 +104,10 @@ class FSGSVGTests(unittest.TestCase):
         self.write_index([
             '<资源 编号="9" 类型="image" 地址="网页:https://example.com/pixel.png" 媒体类型="image/png"/>'
         ])
+        png_bytes = self.png
         class Resolved:
             def read_bytes(self):
-                return self.png
+                return png_bytes
         class Locator:
             def __init__(self, index, **kwargs):
                 self.index = index
