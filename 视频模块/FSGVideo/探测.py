@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 from 媒体引擎 import MediaInfo, MediaProbeError, MediaStreamInfo, probe_media
@@ -18,7 +19,7 @@ class SourceProbe:
     media_kind: str
     info: MediaInfo
     stream: MediaStreamInfo
-    duration: object
+    duration: Fraction
 
 
 def validate_fsgvideo_sources(
