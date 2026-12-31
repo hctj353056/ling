@@ -11,7 +11,7 @@ FSG 统一媒体体系中的图像支线。当前主任务为 FSGSVG，负责图
 
 ## 当前阶段
 
-- M4：FSGSVG 设计与复用调查。
+- M4：FSGSVG 首版实现已通过 Linux CI；Android/Termux 实机验证待执行。
 - 已有 FSGSVG 安全解析器、资源 ID 编译器和 resvg_py PNG 渲染适配首版；CI 验收中。
 - 工程计划：仓库根目录 `工程计划.md`。
 - 依赖调查：`依赖登记表.md`。
@@ -25,3 +25,6 @@ FSG 统一媒体体系中的图像支线。当前主任务为 FSGSVG，负责图
 - `render_fsgsvg(compiled, width=None, height=None)`：使用 resvg_py 将已规范化 SVG 渲染为 PNG；默认透明背景。
 
 安装依赖：`python -m pip install -r requirements.txt`。从图像模块目录运行时设置 `PYTHONPATH=..`，以导入仓库根目录的统一资源包。
+
+
+Android/Termux 验证步骤见 `验证Android.md`，脚本为 `验证Android.py`。Linux CI 已验证 resvg_py 0.6.0 和透明 PNG 输出，但不能替代 Termux 实机测试。
