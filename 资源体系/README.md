@@ -54,6 +54,8 @@ print(report.sha256, report.local_path, report.final_url)
 
 目标父目录（此例中的 `素材库/声音`）必须预先存在并位于资源根目录内。导入返回的 `ImportReport` 包含来源和摘要信息；调用方应按自己的项目流程持久化该报告。导入器不自动创建资源索引条目。
 
+导入完成后，若 `ResourceImporter.resource_root` 与资源索引文件所在目录相同，调用方可将 `ImportReport.local_path` 登记为 `本地:<local_path>`，并将 `sha256`、`source_url`、媒体类型写入对应可选字段。资源编号和类型由调用方决定；导入器不写索引。导入报告本身由调用方按需持久化。
+
 ## 当前边界
 
 - 只实现本地资源定位；网络 URL 目前只在索引解析阶段校验语法。
