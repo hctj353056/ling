@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from urllib.parse import unquote
 from typing import BinaryIO
 
 from .异常 import (
@@ -26,6 +27,8 @@ def resolve_local_address(root: str | Path, address: str) -> Path:
         raise ResourceSecurityError(f"不允许本地绝对路径：{address!r}")
     if any(part in ("", ".", "..") for part in relative.split("/")):
         raise ResourceSecurityError(f"本地资源地址包含空路径段或点路径段：{address!r}")
+    if unquote(relative) != relative:
+        raise ResourceAddressError("本地资源地址暂不允许百分号编码")
     base = Path(root).resolve()
     candidate = base.joinpath(*relative.split("/"))
     try:
