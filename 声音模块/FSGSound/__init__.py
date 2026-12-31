@@ -4,8 +4,9 @@ from .描述 import (
     FSGDescription, FSGItem, TimelineEvent, TimelinePlan,
     compile_timeline, parse_fsg, parse_time,
 )
+from .资源 import compile_fsg, load_fsg_assets
 
 __all__ = [
     "FSGDescription", "FSGItem", "TimelineEvent", "TimelinePlan",
-    "compile_timeline", "parse_fsg", "parse_time",
+    "compile_timeline", "parse_fsg", "parse_time", "compile_fsg", "load_fsg_assets",
 ]
