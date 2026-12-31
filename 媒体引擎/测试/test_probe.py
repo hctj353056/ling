@@ -50,6 +50,7 @@ class MediaProbeTests(unittest.TestCase):
                     "duration_ts": 48048,
                     "sample_rate": "48000",
                     "channels": 2,
+                    "channel_layout": "stereo",
                     "avg_frame_rate": "0/0",
                     "r_frame_rate": "0/0",
                 },
@@ -84,6 +85,7 @@ class MediaProbeTests(unittest.TestCase):
         self.assertEqual(audio.duration, Fraction(1001, 1000))
         self.assertEqual(audio.sample_rate_hz, 48000)
         self.assertEqual(audio.channels, 2)
+        self.assertEqual(audio.channel_layout, "stereo")
         self.assertIsNone(audio.average_frame_rate)
 
     def test_duration_ts_and_time_base_take_precedence_over_decimal_duration(self):
