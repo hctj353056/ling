@@ -101,19 +101,27 @@ def _resource_kind(event) -> str:
     }[event.kind]
 
 
+def _effective_channel_layout(stream) -> str | None:
+    layout = stream.channel_layout
+    if isinstance(layout, str) and layout.strip().lower() not in {"", "unknown", "unspecified"}:
+        return layout.strip().lower()
+    # FFmpeg 对单声道/双声道流的默认布局分别是 mono/stereo。
+    return {1: "mono", 2: "stereo"}.get(stream.channels)
+
+
 def _validate_audio_layout(probes: dict[int, SourceProbe], resource_ids: set[int]):
     if not resource_ids:
         return None
     streams = [probes[resource_id].stream for resource_id in sorted(resource_ids)]
+    layouts = [_effective_channel_layout(stream) for stream in streams]
     if len(resource_ids) == 1:
-        return streams[0].channel_layout
+        return layouts[0]
     channels = {stream.channels for stream in streams}
-    layouts = {stream.channel_layout for stream in streams}
     if None in channels or len(channels) != 1:
         raise FSGVideoError("多音频源的声道数未知或不一致；第一版不自动下混")
-    if None in layouts or len(layouts) != 1:
+    if None in layouts or len(set(layouts)) != 1:
         raise FSGVideoError("多音频源的声道布局未知或不一致；第一版拒绝猜测混音映射")
-    return streams[0].channel_layout
+    return layouts[0]
 
 
 def build_ffmpeg_render_plan(
