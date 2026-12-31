@@ -92,10 +92,12 @@ class ResourceImporterTests(unittest.TestCase):
         self.assertEqual(list((self.root / "assets").iterdir()), [])
 
     def test_invalid_paths_are_rejected(self):
-        for path in ("../escape.bin", "/absolute.bin", "a/../b.bin", r"a\\b.bin", "./x.bin", ""):
+        for path in ("../escape.bin", "/absolute.bin", "a/../b.bin", r"a\\b.bin", "./x.bin"):
             with self.subTest(path=path):
                 with self.assertRaises(ResourceSecurityError):
                     self.importer.import_url("https://example.com/file", path)
+        with self.assertRaises(ResourceAddressError):
+            self.importer.import_url("https://example.com/file", "")
 
     def test_parent_symlink_escape_is_rejected(self):
         outside = self.root.parent / (self.root.name + "-outside")
