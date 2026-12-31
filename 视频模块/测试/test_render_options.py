@@ -3,7 +3,8 @@
 import unittest
 
 from 媒体引擎 import (
-    FFmpegCapabilities, FFmpegCapabilityError, find_executable,\n    query_ffmpeg_capabilities,\n)
+    FFmpegCapabilities, FFmpegCapabilityError, find_executable,
+    query_ffmpeg_capabilities,\n)
 from FSGVideo import RenderOptions
 
 
