@@ -168,7 +168,6 @@ def render_fsgvideo(
                 else:
                     # 同一文件系统内创建硬链接是原子的，且不会覆盖竞争写入者。
                     os.link(temporary_output, target)
-                    temporary_output.unlink()
             except FileExistsError:
                 raise FileExistsError(f"输出文件已存在，不会覆盖：{target}") from None
             except OSError as exc:
