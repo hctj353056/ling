@@ -31,7 +31,16 @@ class LocalResourceLocator:
         self.root = index.path.parent.resolve()
 
     def resolve(self, resource: int | ResourceRecord, *, expected_type: str | None = None) -> ResolvedLocalResource:
-        record = self.index.get(resource, expected_type=expected_type) if isinstance(resource, int) else resource
+        if isinstance(resource, bool):
+            raise ResourceAddressError("资源引用不能是布尔值")
+        if isinstance(resource, int):
+            record = self.index.get(resource, expected_type=expected_type)
+        elif isinstance(resource, ResourceRecord):
+            record = self.index.get(resource.id, expected_type=expected_type)
+            if record != resource:
+                raise ResourceAddressError("资源记录并非来自当前索引表，或内容已不匹配")
+        else:
+            raise ResourceAddressError("资源引用必须是数字编号或索引记录")
         if expected_type is not None and record.type != expected_type:
             from .异常 import ResourceTypeError
             raise ResourceTypeError(
