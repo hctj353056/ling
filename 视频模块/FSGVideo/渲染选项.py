@@ -13,11 +13,11 @@ _PRESETS = frozenset({
 })
 _VIDEO_FILTERS = (
     "color", "scale", "pad", "overlay", "fps", "trim",
-    "setpts", "settb", "format",
+    "setpts", "format",
 )
 _AUDIO_FILTERS = (
-    "atrim", "asetpts", "asettb", "aresample", "volume",
-    "amix", "apad", "adelay", "aformat", "anull",
+    "atrim", "asetpts", "aresample", "volume",
+    "apad", "adelay",
 )
 
 
@@ -60,11 +60,22 @@ class RenderOptions:
         capabilities: FFmpegCapabilities,
         *,
         has_audio: bool,
+        audio_event_count: int | None = None,
     ) -> None:
         if not isinstance(capabilities, FFmpegCapabilities):
             raise TypeError("capabilities 必须是 FFmpegCapabilities")
         if not isinstance(has_audio, bool):
             raise TypeError("has_audio 必须是 bool")
+        if audio_event_count is None:
+            audio_event_count = 1 if has_audio else 0
+        if (
+            isinstance(audio_event_count, bool)
+            or not isinstance(audio_event_count, int)
+            or audio_event_count < 0
+        ):
+            raise ValueError("audio_event_count 必须是非负整数")
+        if has_audio != (audio_event_count > 0):
+            raise ValueError("has_audio 与 audio_event_count 不一致")
         capabilities.require_muxer("mp4")
         capabilities.require_encoder(self.video_codec)
         for filter_name in _VIDEO_FILTERS:
@@ -73,6 +84,7 @@ class RenderOptions:
             capabilities.require_encoder(self.audio_codec)
             for filter_name in _AUDIO_FILTERS:
                 capabilities.require_filter(filter_name)
+            capabilities.require_filter("anull" if audio_event_count == 1 else "amix")
 
     def output_arguments(self, *, has_audio: bool) -> tuple[str, ...]:
         if not isinstance(has_audio, bool):
