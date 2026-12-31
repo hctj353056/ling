@@ -40,3 +40,10 @@
 - ImageEvent / SvgEvent：静态资源，只记录成品时间区间。
 - TimelineTrack：audio 或 visual 轨道，轨道顺序与资源 ID 分离。
 - MediaTimeline：包含总时长、轨道、可选帧率和音频采样率；只做结构验证，不调度、不混音、不合成、不编码。
+
+
+## FFprobe 元数据
+
+- probe_media(path)：通过 FFprobe JSON 读取流类型、编码、time_base、duration_ts、宽高、帧率、采样率和声道数。
+- 优先用 duration_ts × time_base 计算精确流时长；缺失时回退到十进制 duration 并转换为 Fraction。
+- 探测只读元数据，不解码整段媒体。
