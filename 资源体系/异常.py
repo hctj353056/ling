@@ -21,3 +21,12 @@ class ResourceSecurityError(ResourceAddressError):
 
 class ResourceUnsupportedError(ResourceError, NotImplementedError):
     """当前版本尚不支持该资源操作。"""
+
+class ResourceNetworkError(ResourceError, OSError):
+    """网络连接、超时或响应协议错误。"""
+
+class ResourceHTTPError(ResourceNetworkError):
+    """远端服务器返回 HTTP 错误状态。"""
+
+class ResourceSizeLimitError(ResourceSecurityError):
+    """网络响应超过配置的最大字节数。"""
