@@ -14,7 +14,7 @@ from FSGVideo import (
 FILTERS = {
     "color", "scale", "pad", "overlay", "fps", "trim", "setpts",
     "settb", "format", "atrim", "asetpts", "asettb", "aresample",
-    "volume", "amix", "apad", "adelay", "aformat",
+    "volume", "amix", "apad", "adelay", "aformat", "anull",
 }
 
 
