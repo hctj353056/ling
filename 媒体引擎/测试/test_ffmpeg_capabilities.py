@@ -38,9 +38,9 @@ class FFmpegCapabilityTests(unittest.TestCase):
             " T.. = Timeline support\n"
             " ... null Null filter\n"
             " ..C overlay Overlay video\n"
-            " TSC trim Trim input\n"
+            " TSC trim Trim input\n"\n            "AV.. scale_cuda CUDA scale filter\n"
         )
-        self.assertEqual(parse_filter_list(output), frozenset({"null", "overlay", "trim"}))
+        self.assertEqual(parse_filter_list(output), frozenset({"null", "overlay", "trim", "scale_cuda"}))
 
     def test_capability_require_methods(self):
         capabilities = FFmpegCapabilities(
