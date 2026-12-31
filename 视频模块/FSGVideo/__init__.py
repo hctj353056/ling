@@ -5,10 +5,11 @@ from .异常 import FSGVideoError, FSGVideoResourceError, FSGVideoSecurityError
 from .描述 import FSGVideoDocument, parse_fsgvideo
 from .编译 import CompiledFSGVideo, ResourceBinding, compile_fsgvideo
 from .探测 import SourceProbe, validate_fsgvideo_sources
+from .渲染选项 import RenderOptions
 
 __all__ = [
     "FSGVideoError", "FSGVideoResourceError", "FSGVideoSecurityError",
     "FSGVideoDocument", "parse_fsgvideo",
     "CompiledFSGVideo", "ResourceBinding", "compile_fsgvideo",
-    "SourceProbe", "validate_fsgvideo_sources",
+    "SourceProbe", "validate_fsgvideo_sources", "RenderOptions",
 ]
