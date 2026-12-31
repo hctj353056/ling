@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """使用真实 FFmpeg 验证 FSGVideo 渲染计划的滤镜语义。"""
 from array import array
+from fractions import Fraction
 import json
 from pathlib import Path
 import tempfile
@@ -213,6 +214,14 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
                 '<音频 素材号="2" 源开始="0s" 源结束="2s" 开始="750ms" 顺序="0"/>'
                 '</轨道></fsgvideo>')
             compiled = compile_fsgvideo(description, root / "project.fsgvideo")
+            visual_event = compiled.document.timeline.tracks[0].events[0]
+            audio_event = compiled.document.timeline.tracks[1].events[0]
+            self.assertEqual(visual_event.timeline_interval.end, Fraction(1, 1))
+            self.assertEqual(visual_event.source_interval.end, Fraction(1, 1))
+            self.assertEqual(audio_event.timeline_interval.start, Fraction(3, 4))
+            self.assertEqual(audio_event.timeline_interval.end, Fraction(1, 1))
+            self.assertEqual(audio_event.source_interval.start, Fraction(0, 1))
+            self.assertEqual(audio_event.source_interval.end, Fraction(1, 4))
             probes = validate_fsgvideo_sources(compiled)
             capabilities = query_ffmpeg_capabilities()
             with prepare_fsgvideo_assets(compiled) as prepared:
@@ -225,7 +234,7 @@ class FSGVideoRenderIntegrationTests(unittest.TestCase):
             video = info.first_stream("video")
             audio = info.first_stream("audio")
             self.assertEqual(video.frame_count, 30)
-            self.assertEqual(video.average_frame_rate, __import__("fractions").Fraction(30000, 1001))
+            self.assertEqual(video.average_frame_rate, Fraction(30000, 1001))
             self.assertEqual(audio.sample_rate_hz, 44100)
             self.assertLess(abs(float(video.duration) - 1.001), 1 / 30)
 
