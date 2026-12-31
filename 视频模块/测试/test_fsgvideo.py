@@ -149,6 +149,16 @@ class FSGVideoTests(unittest.TestCase):
 
     def test_fsgsvg_document_media_type_is_required(self):
         self.write_index([
+            '<资源 编号="4" 类型="document" 地址="本地:scene.fsgsvg"/>'
+        ])
+        body = (
+            '<轨道 编号="视觉" 类型="视觉" 顺序="0">'
+            '<矢量场景 素材号="4" 开始="0s" 结束="1s" 顺序="0"/>'
+            '</轨道>'
+        )
+        with self.assertRaises(FSGVideoResourceError):
+            compile_fsgvideo(self.xml(body), self.description_path)
+        self.write_index([
             '<资源 编号="4" 类型="document" 地址="本地:scene.fsgsvg" 媒体类型="application/xml"/>'
         ])
         body = (
