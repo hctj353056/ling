@@ -39,6 +39,13 @@ jobs:
       run: |
         python UDSR/实验六_包络编码体积对照.py > /tmp/udsr-envelope-encoding.json
         python -c "import json; json.load(open('/tmp/udsr-envelope-encoding.json', encoding='utf-8'))"
+    - name: Run UDSR full model container experiment
+      working-directory: 声音模块
+      env:
+        PYTHONPATH: .:..
+      run: |
+        python UDSR/实验七_完整模型容器对照.py > /tmp/udsr-full-model-container.json
+        python -c "import json; data=json.load(open('/tmp/udsr-full-model-container.json', encoding='utf-8')); assert all(row['non_envelope_fields_exact'] for row in data['cases']); assert all(row['hybrid_binary_bytes'] > 0 for row in data['cases']); assert data['self_test']['round_trip'] == 'pass'"
     - name: Install resource system dependencies
       run: |
         python -m pip install -r 资源体系/requirements.txt
