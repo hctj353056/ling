@@ -1,30 +1,33 @@
 # ling | Modular Experiment Repository
 
-This repository hosts personal experiments across multiple fields. Each research area is organized as an independent module.
+This repository hosts personal experiments across multiple fields. The current main line is the FSG unified resource and multimedia description system: each media module has its own description language, and they share one resource index and locator.
+
+See [工程现状](./工程现状.md) (current status) and [工程计划](./工程计划.md) (design and history), both in Chinese.
+
+## Command line
+
+```bash
+python /path/to/ling/main.py -帮助
+python /path/to/ling/main.py sound analyze input.wav
+python /path/to/ling/main.py resources --source commons --type audio --query "birds"
+```
 
 ## Structure
 
 ```text
 ling/
-├── README.md
-├── README_en.md
-├── 旧/                 # Preserved legacy designs and code
-├── 声音模块/           # Sound representation, analysis, fitting and reconstruction
-│   └── UDSR/
-└── 图像模块/           # Image, SVG and related representation experiments
+├── main.py        # Unified CLI entry
+├── 资源体系/      # Resource index, locating, importing, open-asset discovery
+├── 共同构架/      # External tools, media probing, time base and timeline
+├── 声音模块/      # Sound analysis, UDSR, FSGSound
+├── 图像模块/      # FSGSVG description and rendering
+├── 视频模块/      # FSGVideo description and rendering
+└── 旧/            # Archived legacy designs and code
 ```
 
 ## Module principles
 
-- **Isolation:** Each module owns its code, dependencies, data, results and documentation.
-- **Clear boundaries:** Modules are decoupled by default.
-- **Preservation:** Existing work is retained under `旧/`; this migration does not refactor or delete it.
-- **Incremental development:** Establish a clear structure before adding implementations.
-- **Reproducibility:** Record methods, inputs, parameters, results and unresolved questions separately.
-
-## Current modules
-
-- **Sound module:** UDSR experiments on discrete samples, piecewise-function fitting, parameterized representations and reconstruction. See [声音模块/UDSR](./声音模块/UDSR/README.md).
-- **Image module:** Reserved for image and SVG experiments. It currently contains placeholders only.
-
-Previous neural-network, agent-architecture, digital-worm, quine, virtual-machine and related files are preserved under [旧](./旧/).
+- Each module owns its code, dependencies, data and documentation.
+- Shared resource and media capabilities live in `资源体系/` and `共同构架/`.
+- Existing work under `旧/` is kept as an archive.
+- Record methods, inputs, parameters, results and unresolved questions separately.
