@@ -53,10 +53,10 @@ def initialize(manifest_path: Path, cache_root: Path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="按选择清单初始化本地素材缓存")
     parser.add_argument("manifest", help="已审核的 JSON 素材清单")
-    parser.add_argument("--cache", default="资源体系/本地缓存", help="本地缓存根目录")
+    parser.add_argument("--cache", default=None, help="本地缓存根目录；默认使用仓库内资源体系/本地缓存")
     args = parser.parse_args(argv)
     try:
-        reports = initialize(Path(args.manifest), Path(args.cache))
+        cache = Path(args.cache) if args.cache else Path(__file__).resolve().parent / "资源体系" / "本地缓存"\n        reports = initialize(Path(args.manifest), cache)
         print(json.dumps({"downloaded": len(reports), "resources": reports},
                          ensure_ascii=False, indent=2))
     except Exception as exc:
