@@ -4,7 +4,7 @@ from decimal import Decimal
 from fractions import Fraction
 import unittest
 
-from 媒体引擎 import (
+from 共同构架 import (
     AudioEvent, ImageEvent, MediaTimeline, SvgEvent, TimeInterval,
     TimelineTrack, VideoEvent,
 )
