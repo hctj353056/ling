@@ -4,12 +4,12 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from 媒体引擎 import (
+from 共同构架 import (
     FFmpegCapabilities, FFmpegCapabilityError, FFmpegNotFoundError,
     find_executable, parse_encoder_list, parse_filter_list,
     parse_muxer_list, query_ffmpeg_capabilities,
 )
-from 媒体引擎.外部工具 import ExternalToolNotFoundError
+from 共同构架.外部工具 import ExternalToolNotFoundError
 
 
 class FFmpegCapabilityTests(unittest.TestCase):
@@ -72,8 +72,8 @@ class FFmpegCapabilityTests(unittest.TestCase):
             subprocess.CompletedProcess(["ffmpeg"], 0, stdout=output, stderr=b"")
             for output in outputs
         ]
-        with patch("媒体引擎.能力.require_executable", return_value="ffmpeg"), patch(
-            "媒体引擎.能力.run_command", side_effect=results
+        with patch("共同构架.能力.require_executable", return_value="ffmpeg"), patch(
+            "共同构架.能力.run_command", side_effect=results
         ) as run:
             caps = query_ffmpeg_capabilities()
         self.assertEqual(caps.version, "ffmpeg version 8.0.1")
@@ -87,7 +87,7 @@ class FFmpegCapabilityTests(unittest.TestCase):
 
     def test_missing_ffmpeg_is_reported(self):
         with patch(
-            "媒体引擎.能力.require_executable",
+            "共同构架.能力.require_executable",
             side_effect=ExternalToolNotFoundError("missing"),
         ):
             with self.assertRaises(FFmpegNotFoundError):
