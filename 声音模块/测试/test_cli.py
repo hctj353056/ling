@@ -43,6 +43,9 @@ class CLITests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("声音模块", result.stdout)
+            self.assertIn("用法:", result.stdout)
+            self.assertIn("命令", result.stdout)
+            self.assertIn("选项", result.stdout)
             self.assertIn("转换音频格式", result.stdout)
 
     def test_sound_entry_help_works_from_other_directory_without_pythonpath(self):
