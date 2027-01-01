@@ -44,12 +44,13 @@ def encode_hybrid(element: SoundElement) -> bytes:
     ).encode("utf-8")
     if len(q_u) > 65535:
         raise ValueError("包络节点数超过容器上限")
-    header = HEADER.pack(
-        MAGIC, VERSION, 0, len(q_u), len(metadata), zlib.crc32(metadata),
-        u_low, u_high, v_low, v_high,
-    )
     records = b"".join(
         RECORD.pack(int(a), int(b)) for a, b in zip(q_u, q_v)
+    )
+    checksum = zlib.crc32(metadata + records)
+    header = HEADER.pack(
+        MAGIC, VERSION, 0, len(q_u), len(metadata), checksum,
+        u_low, u_high, v_low, v_high,
     )
     return header + metadata + records
 
@@ -68,14 +69,14 @@ def decode_hybrid(payload: bytes) -> SoundElement:
     if len(payload) != expected:
         raise ValueError("容器长度与包头声明不一致")
     metadata_bytes = payload[HEADER.size:HEADER.size + metadata_size]
-    if zlib.crc32(metadata_bytes) != checksum:
-        raise ValueError("元数据 CRC32 校验失败")
+    records = payload[HEADER.size + metadata_size:]
+    if zlib.crc32(metadata_bytes + records) != checksum:
+        raise ValueError("容器内容 CRC32 校验失败")
     try:
         data = json.loads(metadata_bytes.decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError("元数据 JSON 无法解析") from exc
-    records = payload[HEADER.size + metadata_size:]
-    q = np.frombuffer(records, dtype="<u2").reshape(count, 2).astype(np.float64)
+     q = np.frombuffer(records, dtype="<u2").reshape(count, 2).astype(np.float64)
     if count < 2:
         raise ValueError("包络节点数不足")
     u = u_low + q[:, 0] / 65535.0 * (u_high - u_low)
@@ -166,7 +167,7 @@ def run():
             "node_record_bytes": RECORD.size,
             "metadata": "UTF-8 compact JSON without parameters.envelope",
             "envelope": "two little-endian uint16 values per node",
-            "integrity": "CRC32 over metadata bytes",
+            "integrity": "CRC32 over metadata and envelope records",
         },
         "cases": rows,
         "limitations": [
@@ -205,7 +206,7 @@ def self_test():
         raise AssertionError("元数据损坏未被 CRC32 检出")
     return {"round_trip": "pass", "truncation": "pass",
             "trailing_bytes": "pass", "bad_magic": "pass",
-            "metadata_crc": "pass"}
+            "container_crc": "pass"}
 
 
 if __name__ == "__main__":
