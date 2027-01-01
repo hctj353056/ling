@@ -4,7 +4,7 @@ from pathlib import Path
 import io
 import tempfile
 import unittest
-from 资源体系 import ResourceResolver, ResourceTypeError, load_index
+from 资源体系 import ResourceAddressError, ResourceResolver, ResourceTypeError, load_index
 
 class ResourceResolverTests(unittest.TestCase):
     def test_local_resource_uniform_read_and_stream_interface(self):
