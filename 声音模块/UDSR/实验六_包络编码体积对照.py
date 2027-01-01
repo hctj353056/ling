@@ -7,6 +7,7 @@ PYTHONPATH=.:.. python UDSR/实验六_包络编码体积对照.py
 from __future__ import annotations
 
 import json
+import struct
 
 import numpy as np
 
@@ -29,13 +30,100 @@ def 固定包络(samples, reference, budget):
     return positions, gaussian_filter1d(np.asarray(values), sigma=0.45)
 
 
-def varint_bytes(value):
+def 编码_varint(value):
     value = int(value)
-    count = 1
+    output = bytearray()
     while value >= 128:
+        output.append((value & 0x7F) | 0x80)
         value >>= 7
-        count += 1
-    return count
+    output.append(value)
+    return bytes(output)
+
+
+def 解码_varint(payload, offset):
+    value = 0
+    shift = 0
+    while offset < len(payload):
+        byte = payload[offset]
+        offset += 1
+        value |= (byte & 0x7F) << shift
+        if not byte & 0x80:
+            return value, offset
+        shift += 7
+        if shift > 28:
+            raise ValueError("Varint 过长")
+    raise ValueError("Varint 数据不完整")
+
+
+def 编码_u16_binary(q_u, q_v, value_min, value_max):
+    header = struct.pack(
+        "<4sBBHff", b"UDSE", 1, 0, len(q_u), value_min, value_max
+    )
+    records = b"".join(
+        struct.pack("<HH", int(u), int(v)) for u, v in zip(q_u, q_v)
+    )
+    return header + records
+
+
+def 解码_u16_binary(payload):
+    header_size = struct.calcsize("<4sBBHff")
+    if len(payload) < header_size:
+        raise ValueError("二进制包头不完整")
+    magic, version, flags, count, value_min, value_max = struct.unpack(
+        "<4sBBHff", payload[:header_size]
+    )
+    if magic != b"UDSE" or version != 1 or flags != 0:
+        raise ValueError("不支持的二进制包头")
+    if len(payload) != header_size + count * 4:
+        raise ValueError("二进制节点长度与节点数不一致")
+    q_u, q_v = [], []
+    for offset in range(header_size, len(payload), 4):
+        u, v = struct.unpack("<HH", payload[offset:offset+4])
+        q_u.append(u)
+        q_v.append(v)
+    positions = np.asarray(q_u, dtype=np.float64) / 65535.0
+    values = value_min + np.asarray(q_v, dtype=np.float64) / 65535.0 * (
+        value_max - value_min
+    )
+    return positions, values
+
+
+def 编码_delta_varint(q_u, q_v, value_min, value_max):
+    header = struct.pack(
+        "<4sBBHff", b"UDSD", 1, 0, len(q_u), value_min, value_max
+    )
+    previous = 0
+    deltas = bytearray()
+    for value in q_u:
+        delta = int(value) - previous
+        deltas.extend(编码_varint(delta))
+        previous = int(value)
+    records = b"".join(struct.pack("<H", int(v)) for v in q_v)
+    return header + bytes(deltas) + records
+
+
+def 解码_delta_varint(payload):
+    header_size = struct.calcsize("<4sBBHff")
+    if len(payload) < header_size:
+        raise ValueError("差分包头不完整")
+    magic, version, flags, count, value_min, value_max = struct.unpack(
+        "<4sBBHff", payload[:header_size]
+    )
+    if magic != b"UDSD" or version != 1 or flags != 0:
+        raise ValueError("不支持的差分包头")
+    q_u, offset, previous = [], header_size, 0
+    for _ in range(count):
+        delta, offset = 解码_varint(payload, offset)
+        previous += delta
+        if previous > 65535:
+            raise ValueError("时间坐标差分越界")
+        q_u.append(previous)
+    if len(payload) - offset != count * 2:
+        raise ValueError("差分包络值长度与节点数不一致")
+    q_v = np.frombuffer(payload[offset:], dtype="<u2").astype(np.float64)
+    positions = np.asarray(q_u, dtype=np.float64) / 65535.0
+    values = value_min + q_v / 65535.0 * (value_max - value_min)
+    return positions, values
 
 
 def 编码对照(positions, values):
@@ -67,10 +155,18 @@ def 编码对照(positions, values):
     decoded_u = q_u.astype(np.float64) / 65535.0
     decoded_v = value_min + q_v.astype(np.float64) / 65535.0 * span
 
-    # 二进制：每个节点 16-bit 时间 + 16-bit 包络值；16 字节元数据估算。
-    result["uint16_binary_bytes"] = int(4*len(q_u) + 16)
-    result["uint16_binary_u"] = decoded_u.tolist()
-    result["uint16_binary_values"] = decoded_v.tolist()
+    # 实际二进制包：16 字节包头 + 每节点 4 字节。
+    binary_payload = 编码_u16_binary(q_u, q_v, value_min, value_max)
+    binary_u, binary_v = 解码_u16_binary(binary_payload)
+    result["uint16_binary_bytes"] = len(binary_payload)
+    result["uint16_binary_u"] = binary_u.tolist()
+    result["uint16_binary_values"] = binary_v.tolist()
+
+    delta_payload = 编码_delta_varint(q_u, q_v, value_min, value_max)
+    delta_u, delta_v = 解码_delta_varint(delta_payload)
+    result["delta_varint_binary_bytes"] = len(delta_payload)
+    result["delta_varint_binary_u"] = delta_u.tolist()
+    result["delta_varint_binary_values"] = delta_v.tolist()
 
     # JSON 整数数组便于文本交换，但字节数通常高于紧凑二进制。
     quantized_json = json.dumps(
@@ -81,9 +177,6 @@ def 编码对照(positions, values):
     result["uint16_integer_json_bytes"] = len(quantized_json)
 
     deltas = np.diff(np.r_[0, q_u.astype(np.int64)])
-    result["delta_varint_binary_bytes"] = (
-        sum(varint_bytes(v) for v in deltas) + 2*len(q_v) + 16
-    )
     return result
 
 
@@ -138,7 +231,7 @@ def run():
         "duration_seconds": 时长,
         "budgets": [17, 25, 33, 49, 64],
         "binary_size_note": (
-            "uint16 binary includes 16 bytes estimated metadata; "
+            "uint16 binary uses a 16-byte encoded header and 4 bytes per node; "
             "does not include the rest of the UDSR model or container overhead."
         ),
         "cases": cases,
