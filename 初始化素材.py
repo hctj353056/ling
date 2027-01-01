@@ -15,6 +15,7 @@ def initialize(manifest_path: Path, cache_root: Path):
     if payload.get("schema_version") != "1.0" or not isinstance(payload.get("resources"), list):
         raise ValueError("清单必须包含 schema_version=1.0 和 resources 数组")
     importer = ResourceImporter(cache_root)
+    root = importer.root
     reports = []
     for item in payload["resources"]:
         if not isinstance(item, dict):
@@ -31,7 +32,20 @@ def initialize(manifest_path: Path, cache_root: Path):
         target = Path(relative)
         if target.is_absolute() or ".." in target.parts or "\\" in relative:
             raise ValueError(f"不安全的目标路径：{relative!r}")
-        (cache_root / target).parent.mkdir(parents=True, exist_ok=True)
+        parent = root
+        for part in target.parts[:-1]:
+            parent = parent / part
+            if parent.is_symlink():
+                resolved = parent.resolve(strict=True)
+                try:
+                    resolved.relative_to(root)
+                except ValueError as exc:
+                    raise ValueError(f"缓存目录符号链接逃逸：{relative!r}") from exc
+                if not resolved.is_dir():
+                    raise ValueError(f"缓存路径不是目录：{relative!r}")
+                parent = resolved
+            else:
+                parent.mkdir(exist_ok=True)
         report = importer.import_url(url, relative.replace("\\", "/"), expected_type=kind)
         expected = item.get("sha256")
         if expected and report.sha256.lower() != str(expected).lower():
