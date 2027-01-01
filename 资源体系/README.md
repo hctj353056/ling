@@ -59,3 +59,29 @@ python -m unittest discover -s 资源体系/测试 -v
 ```
 
 该测试命令已加入 GitHub Actions。
+
+
+## 开放素材库接入（0.2）
+
+已增加开放素材发现与本地初始化入口：
+
+- `发现素材.py`：搜索 Wikimedia Commons，返回文件直链、来源页、作者、许可、媒体类型和大小等 JSON 元数据；支持音频、图像、视频过滤。
+- `发现素材.py --source freesound`：通过 Freesound API 搜索声音。API Key 从环境变量 `FREESOUND_API_KEY` 读取，不写入仓库；当前结果使用官方预览链接并标注 `quality=preview`。原始文件下载需要 OAuth2。
+- `素材库/来源目录.json`：登记来源、API、认证方式与许可策略。
+- `素材库/初始化清单示例.json`：人工审核后可复制为实际选择清单。
+- `初始化素材.py`：只下载清单中明确选中的条目，调用现有安全导入器，执行大小限制、文件类型识别、SHA-256 计算与原子落盘；拒绝覆盖已有文件。
+
+从仓库根目录使用：
+
+```bash
+# 搜索 Wikimedia Commons 音频候选，输出 JSON
+python 资源体系/发现素材.py --source commons --type audio --query "birds" --output 候选.json
+
+# 搜索 Freesound（先在本地设置 FREESOUND_API_KEY）
+python 资源体系/发现素材.py --source freesound --query "forest ambience" --output 声音候选.json
+
+# 将人工审核后整理的 JSON 清单下载到本地缓存
+python 初始化素材.py 素材清单.json
+```
+
+发现与下载分离：搜索结果不会自动进入素材库，也不会自动下载。许可字段缺失、许可不兼容或仅有预览文件的资源，应先审核再决定用途。下载器不抓取 HTML 页面，只接受媒体直链。
