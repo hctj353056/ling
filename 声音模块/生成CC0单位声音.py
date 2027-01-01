@@ -19,6 +19,7 @@ for import_root in (MODULE_ROOT, PROJECT_ROOT):
         sys.path.insert(0, str(import_root))
 
 from UDSR import load_element, render_element
+from 核心.异常 import AudioError
 from 核心.读写 import probe_audio, write_audio
 
 
@@ -55,7 +56,7 @@ def generate(models_dir: Path, output_dir: Path, encoding: str = "PCM_24",
         if encoding.upper().startswith("PCM") and peak > 1.0:
             raise ValueError(f"{model_path.name} 峰值超过 PCM 范围，拒绝自动限幅：{peak}")
 
-        written = write_audio(output_path, audio, encoding=encoding, overwrite=overwrite)
+        write_audio(output_path, audio, encoding=encoding, overwrite=overwrite)
         probed = probe_audio(output_path)
         if (probed["sample_rate_hz"] != element.sample_rate
                 or probed["channels"] != 1
@@ -106,7 +107,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         reports = generate(Path(args.models), Path(args.output), args.encoding, args.overwrite)
-    except (OSError, ValueError, RuntimeError) as exc:
+    except (AudioError, OSError, ValueError, RuntimeError) as exc:
         print(f"单位声音生成失败：{exc}", file=sys.stderr)
         return 2
     print(json.dumps({"generated": len(reports), "assets": reports},
