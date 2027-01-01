@@ -5,6 +5,9 @@ on:
     paths: ['**.py', '**.ipynb']  # 仅代码变更时触发
   workflow_dispatch:  # 支持手动触发
 
+permissions:
+  contents: write
+
 jobs:
   update-requirements:
     runs-on: ubuntu-latest
