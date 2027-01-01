@@ -9,6 +9,11 @@ import json
 import sys
 from pathlib import Path
 
+# 让模块从任意工作目录启动时都能找到仓库根目录中的共享模块。
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from 核心.异常 import AudioError
 from 核心.格式转换 import convert_audio
 from 核心.读写 import probe_audio, read_audio, write_audio
