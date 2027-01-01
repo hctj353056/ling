@@ -131,10 +131,7 @@ def 编码对照(positions, values):
         {"u": positions.tolist(), "values": values.tolist()},
         ensure_ascii=False, separators=(",", ":"),
     ).encode("utf-8")
-    result = {
-        "float_json_bytes": len(raw),
-        "float_json_nrmse": None,
-    }
+    result = {"float_json_bytes": len(raw)}
 
     for digits in (3, 4, 5, 6):
         payload = (
@@ -152,9 +149,6 @@ def 编码对照(positions, values):
     value_min, value_max = float(np.min(values)), float(np.max(values))
     span = max(value_max - value_min, 1e-15)
     q_v = np.rint(np.clip((values-value_min)/span, 0.0, 1.0)*65535).astype(np.uint16)
-    decoded_u = q_u.astype(np.float64) / 65535.0
-    decoded_v = value_min + q_v.astype(np.float64) / 65535.0 * span
-
     # 实际二进制包：16 字节包头 + 每节点 4 字节。
     binary_payload = 编码_u16_binary(q_u, q_v, value_min, value_max)
     binary_u, binary_v = 解码_u16_binary(binary_payload)
@@ -176,7 +170,6 @@ def 编码对照(positions, values):
     ).encode("utf-8")
     result["uint16_integer_json_bytes"] = len(quantized_json)
 
-    deltas = np.diff(np.r_[0, q_u.astype(np.int64)])
     return result
 
 
@@ -238,7 +231,7 @@ def run():
         "limitations": [
             "仅使用三类合成信号；不代表真实录音表现。",
             "uint16 binary 是编码成本实验，不是当前 UDSR JSON schema。",
-            "16 字节元数据为估算值，完整模型大小仍需实际序列化测量。",
+            "16 字节包头已实际编码，但完整模型大小仍需实际序列化测量。",
             "时间坐标量化为 16-bit，包络值按各序列 min/max 线性量化为 16-bit。",
         ],
     }
