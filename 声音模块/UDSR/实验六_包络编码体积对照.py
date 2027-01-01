@@ -2,7 +2,7 @@
 """UDSR 实验六：包络节点编码精度与存储体积对照。
 
 从声音模块目录运行：
-python UDSR/实验六_包络编码体积对照.py
+PYTHONPATH=.:.. python UDSR/实验六_包络编码体积对照.py
 """
 from __future__ import annotations
 
