@@ -42,21 +42,6 @@ class CompiledFSGSVG:
     canvas_height: float
 
 
-def _read_local_image(locator, record, max_bytes: int) -> bytes:
-    resolved = locator.resolve(record, expected_type="image")
-    if resolved.path.stat().st_size > max_bytes:
-        raise FSGSVGSecurityError(
-            f"图像资源 {record.id} 超过单文件大小上限 {max_bytes} bytes"
-        )
-    with resolved.open() as source:
-        data = source.read(max_bytes + 1)
-    if len(data) > max_bytes:
-        raise FSGSVGSecurityError(
-            f"图像资源 {record.id} 实际读取大小超过上限 {max_bytes} bytes"
-        )
-    return data
-
-
 def _load_image_bytes(resolver, record) -> bytes:
     resource = resolver.resolve(record, expected_type="image")
     with resource.open() as source:
