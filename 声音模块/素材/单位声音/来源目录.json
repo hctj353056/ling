@@ -1,0 +1,72 @@
+{
+  "schema_version": "unit-sound-catalog/1.0",
+  "license": "CC0-1.0",
+  "original_author": "Kenney",
+  "sample_rate_hz": 48000,
+  "models": [
+    {
+      "id": "上升音",
+      "old_id": "riser-01",
+      "model": "sinusoidal",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "source_file": "Audio/phaserUp1.ogg",
+      "sha256": "23225221afed93b7e2967e6ad05c447913c2f97c6ce66eb5a09c8fe28ca928bb"
+    },
+    {
+      "id": "下降音",
+      "old_id": "drop-01",
+      "model": "sinusoidal",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "source_file": "Audio/phaserDown1.ogg",
+      "sha256": "8c291b49538d1beea309966140a2b3294dc68d142c4b2149f8448f4ccc20ea70"
+    },
+    {
+      "id": "叮声",
+      "old_id": "ding-01",
+      "model": "sinusoidal",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "source_file": "Audio/confirmation_001.ogg",
+      "sha256": "03b3b4177eadf80cce96ca360bbb0ba0688aa9756d21967d6874fac1494806b1"
+    },
+    {
+      "id": "呼啸",
+      "old_id": "whoosh-02",
+      "model": "sweep",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "source_file": "Audio/open_002.ogg",
+      "sha256": "1cd133f3edd9dd528a12a4ee39bdb5d204d3e289872cc8b7bf068009ede61282"
+    },
+    {
+      "id": "咔哒",
+      "old_id": "click-03",
+      "model": "sinusoidal",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "source_file": "Audio/tick_001.ogg",
+      "sha256": "32e5b5cba89283fc052c1fc11959f9acd94ac807d339074223cc23820ff8e06a"
+    },
+    {
+      "id": "短弹音",
+      "old_id": "pop-01",
+      "model": "sinusoidal",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "source_file": "Audio/pluck_001.ogg",
+      "sha256": "2c3db247a3e90992882b32262572a5082ab266b438c9e4f0de72745b43d5ae46"
+    },
+    {
+      "id": "轻击",
+      "old_id": "impact-01",
+      "model": "sweep",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "source_file": "Audio/impactSoft_heavy_000.ogg",
+      "sha256": "c29d1ec3fe4018b20db9c6982459c2b01f8ca0e95a71c8e43afecd48094b138b"
+    },
+    {
+      "id": "闪音",
+      "old_id": "sparkle-01",
+      "model": "sinusoidal",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "source_file": "Audio/glass_001.ogg",
+      "sha256": "8e532a16eec2c8f3811d2b55e1952e0422473cb10b7b7ff4af023d0484daaac5"
+    }
+  ]
+}
