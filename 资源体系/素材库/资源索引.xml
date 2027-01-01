@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<资源索引 版本="0.1">
+  <资源 编号="1001" 类型="audio" 名称="花园中的鸟鸣（阿布贾）" 媒体类型="audio/ogg" 地址="网页:https://upload.wikimedia.org/wikipedia/commons/2/2f/Birds_chirping_in_a_garden.ogg" 来源="https://commons.wikimedia.org/wiki/File:Birds_chirping_in_a_garden.ogg" 许可="CC0-1.0"/>
+  <资源 编号="1002" 类型="audio" 名称="微风、鸟鸣与鹅声" 媒体类型="audio/ogg" 地址="网页:https://upload.wikimedia.org/wikipedia/commons/5/5b/Breeze_birds_and_geese.ogg" 来源="https://commons.wikimedia.org/wiki/File:Breeze_birds_and_geese.ogg" 许可="Public Domain"/>
+  <资源 编号="2001" 类型="image" 名称="晨雾中的农田" 媒体类型="image/jpeg" 地址="网页:https://upload.wikimedia.org/wikipedia/commons/3/3d/Misty_morning_landscape_over_agricultural_fields.jpg" 来源="https://commons.wikimedia.org/wiki/File:Misty_morning_landscape_over_agricultural_fields.jpg" 许可="CC0-1.0"/>
+</资源索引>
