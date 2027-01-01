@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "description": "ling 首批演示素材。仅在用户显式执行初始化命令时下载；许可与来源按条目保留。",
+  "resources": [
+    {
+      "id": 1001,
+      "name": "花园中的鸟鸣（阿布贾）",
+      "type": "audio",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Birds_chirping_in_a_garden.ogg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Birds_chirping_in_a_garden.ogg",
+      "license": "CC0-1.0",
+      "attribution": "Akum20",
+      "target": "声音/自然环境/花园中的鸟鸣.ogg"
+    },
+    {
+      "id": 1002,
+      "name": "微风、鸟鸣与鹅声",
+      "type": "audio",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Breeze_birds_and_geese.ogg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Breeze_birds_and_geese.ogg",
+      "license": "Public Domain",
+      "attribution": "ezwa / PDSounds",
+      "target": "声音/自然环境/微风鸟鸣与鹅声.ogg"
+    },
+    {
+      "id": 2001,
+      "name": "晨雾中的农田",
+      "type": "image",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Misty_morning_landscape_over_agricultural_fields.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Misty_morning_landscape_over_agricultural_fields.jpg",
+      "license": "CC0-1.0",
+      "attribution": "Nitesh Kumar",
+      "target": "图像/自然风景/晨雾中的农田.jpg"
+    }
+  ]
+}
