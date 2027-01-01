@@ -49,13 +49,26 @@ COMMANDS = {
 }
 
 
+class ChineseArgumentParser(argparse.ArgumentParser):
+    """将 argparse 的结构性帮助标签固定为中文。"""
+
+    def format_usage(self):
+        return super().format_usage().replace("usage:", "用法:", 1)
+
+
 def build_parser():
-    parser = argparse.ArgumentParser(
+    parser = ChineseArgumentParser(
         description="声音模块：通用音频工具、信息研究与 UDSR。"
     )
-    subparsers = parser.add_subparsers(dest="command")
+    parser._positionals.title = "位置参数"
+    parser._optionals.title = "选项"
+    subparsers = parser.add_subparsers(
+        dest="command", title="命令", parser_class=ChineseArgumentParser
+    )
     for name, description in COMMANDS.items():
         sub = subparsers.add_parser(name, help=description)
+        sub._positionals.title = "位置参数"
+        sub._optionals.title = "选项"
         if name == "experiment-chebyshev":
             sub.add_argument("output", help="输出实验报告 JSON")
             sub.add_argument("--sample-rate", type=int, default=8000)
