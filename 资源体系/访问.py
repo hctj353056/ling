@@ -31,7 +31,8 @@ class ResolvedResource:
         if isinstance(chunk_size, bool) or not isinstance(chunk_size, int) or chunk_size <= 0:
             raise ValueError("chunk_size 必须是正整数")
         if not self.is_local:
-            return self._backend.stream_to(destination)
+            result = self._backend.stream_to(destination)
+            return result.bytes_written
         total = 0
         with self.open() as source:
             while True:
