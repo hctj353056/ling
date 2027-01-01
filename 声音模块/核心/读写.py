@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
-from 媒体引擎 import (
+from 共同构架 import (
     ExternalToolError, ExternalToolNotFoundError,
     ExternalToolProcessError, ExternalToolTimeoutError,
     find_executable, run_command,

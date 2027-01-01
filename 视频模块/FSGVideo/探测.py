@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from 媒体引擎 import MediaInfo, MediaProbeError, MediaStreamInfo, probe_media
+from 共同构架 import MediaInfo, MediaProbeError, MediaStreamInfo, probe_media
 
 from .异常 import FSGVideoResourceError
 from .编译 import CompiledFSGVideo

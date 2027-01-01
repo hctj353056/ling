@@ -7,7 +7,7 @@ from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 
-from 媒体引擎 import (
+from 共同构架 import (
     FFmpegCapabilities, ceil_fraction, duration_to_frame_count,
     duration_to_sample_count,
 )

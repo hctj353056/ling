@@ -57,7 +57,7 @@
 - 真人声音、第三方音乐及其可识别派生物，在权利依据和隐私处理核实前不公开上传。
 - 复用开源项目时，登记来源、版本、具体使用部分及许可证义务。
 
-CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`、`render-fsg`。最新主 CI run 53002552951（run 751）成功：声音模块 66 项测试、统一资源体系 40 项、媒体引擎 51 项、FSGSVG 18 项、FSGVideo 60 项全部通过，Python compileall 与 Pylint 均成功。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
+CLI 已实现 `convert`、`analyze`、`unit-fit`、`unit-render`、`fit-chebyshev`、`compare-chebyshev`、`experiment-chebyshev`、`detect-transients`、`extract-transients`、`render-fsg`。最新主 CI run 53002552951（run 751）成功：声音模块 66 项测试、统一资源体系 40 项、共同构架 51 项、FSGSVG 18 项、FSGVideo 60 项全部通过，Python compileall 与 Pylint 均成功。`encode`、`decode`、FSGSound `fit`、`reconstruct` 仍未实现。`analyze` 目前只探测文件元数据，不是完整声学分析。
 
 研究命令示例（在声音模块目录执行）：
 
@@ -89,6 +89,6 @@ python /path/to/ling/main.py -cn 声音 -帮助
 python /path/to/ling/声音模块/main.py --help
 ```
 
-声音模块通过仓库根目录的 `资源体系` 和 `媒体引擎` 复用公共能力；模块入口会自行定位仓库根目录。模块导入路径属于工程内部实现，不应转化为使用者的额外操作要求。
+声音模块通过仓库根目录的 `资源体系` 和 `共同构架` 复用公共能力；模块入口会自行定位仓库根目录。模块导入路径属于工程内部实现，不应转化为使用者的额外操作要求。
 
 第一版索引表地址为相对于 `.fsg` 文件目录的 `本地:` 相对路径；索引表可引用本地或 HTTP(S) 音频资源。网络音频经安全定位器流式读取到临时文件后解码，临时文件随后清理。

@@ -10,7 +10,7 @@ import re
 from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 
-from 媒体引擎 import (
+from 共同构架 import (
     AudioEvent, ImageEvent, MediaTimeline, SvgEvent, TimeInterval,
     TimelineTrack, VideoEvent, parse_frame_rate, parse_media_time,
 )

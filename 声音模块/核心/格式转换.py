@@ -11,7 +11,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
-from 媒体引擎 import (
+from 共同构架 import (
     ExternalToolError, ExternalToolNotFoundError,
     ExternalToolProcessError, ExternalToolTimeoutError,
     find_executable, run_command,

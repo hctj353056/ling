@@ -7,7 +7,7 @@ import wave
 import unittest
 from unittest.mock import patch
 
-from 媒体引擎 import MediaInfo, MediaProbeError, MediaStreamInfo, find_executable
+from 共同构架 import MediaInfo, MediaProbeError, MediaStreamInfo, find_executable
 from FSGVideo import (
     FSGVideoResourceError, compile_fsgvideo, validate_fsgvideo_sources,
 )

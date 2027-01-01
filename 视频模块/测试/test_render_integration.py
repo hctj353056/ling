@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from 媒体引擎 import (
+from 共同构架 import (
     find_executable, probe_media, query_ffmpeg_capabilities, run_command,
 )
 from 视频模块.FSGVideo import (

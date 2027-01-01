@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from 媒体引擎 import (
+from 共同构架 import (
     ExternalToolError, FFmpegCapabilities, MediaProbeError,
     probe_media, run_command,
 )

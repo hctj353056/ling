@@ -5,7 +5,7 @@ FSG 统一媒体体系中的视频支线。当前 FSGVideo 0.1 已具备从描�
 ## 架构边界
 
 - 统一资源索引与资源定位由仓库根目录的资源体系负责。
-- 声音内容与音频处理复用声音模块及媒体引擎。
+- 声音内容与音频处理复用声音模块及共同构架。
 - 图形/矢量场景复用图像模块 FSGSVG。
 - 视频模块负责时间轴编排、源媒体验证、视觉合成、音频混合、编码与封装。
 - FFmpeg/FFprobe 负责实际媒体解码、滤镜、编码和封装；不自研编解码器，不在仓库分发二进制。
@@ -32,7 +32,7 @@ from 视频模块.FSGVideo import (
     render_fsgvideo,
     RenderOptions,
 )
-from 媒体引擎 import query_ffmpeg_capabilities
+from 共同构架 import query_ffmpeg_capabilities
 ```
 
 - `parse_fsgvideo(xml_text)`：安全解析描述文件，返回 FSGVideoDocument 和共享 MediaTimeline。
@@ -85,7 +85,7 @@ from 视频模块.FSGVideo import (
     render_fsgvideo,
     validate_fsgvideo_sources,
 )
-from 媒体引擎 import query_ffmpeg_capabilities
+from 共同构架 import query_ffmpeg_capabilities
 
 project = Path("project")
 description_path = project / "project.fsgvideo"

@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from 媒体引擎 import (
+from 共同构架 import (
     ExternalToolProcessError, ExternalToolTimeoutError, FFmpegCapabilities,
 )
 from FSGVideo.渲染执行 import _atomic_rename_no_replace

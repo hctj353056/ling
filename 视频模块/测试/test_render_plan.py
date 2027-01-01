@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from 媒体引擎 import FFmpegCapabilities, MediaInfo, MediaStreamInfo
+from 共同构架 import FFmpegCapabilities, MediaInfo, MediaStreamInfo
 from FSGVideo import (
     FSGVideoError, SourceProbe, build_ffmpeg_render_plan,
     compile_fsgvideo, prepare_fsgvideo_assets,

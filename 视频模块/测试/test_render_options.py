@@ -2,7 +2,7 @@
 """FSGVideo MP4 输出选项与 FFmpeg 能力预检测试。"""
 import unittest
 
-from 媒体引擎 import (
+from 共同构架 import (
     FFmpegCapabilities, FFmpegCapabilityError, find_executable,
     query_ffmpeg_capabilities,
 )

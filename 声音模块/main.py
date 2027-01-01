@@ -11,7 +11,7 @@ from pathlib import Path
 
 # 从任意工作目录启动时，同时注册模块自身目录与仓库根目录：
 # - 模块目录提供“核心”“信息研究”“UDSR”“FSGSound”等内部包；
-# - 仓库根目录提供“媒体引擎”“资源体系”等共享包。
+# - 仓库根目录提供“共同构架”“资源体系”等共享包。
 MODULE_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = MODULE_ROOT.parent
 for import_root in (MODULE_ROOT, PROJECT_ROOT):
