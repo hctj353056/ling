@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 
-from 媒体引擎 import (
+from 共同构架 import (
     ExternalToolError, ExternalToolNotFoundError,
     ExternalToolProcessError, ExternalToolTimeoutError,
     find_executable, require_executable, run_command,
