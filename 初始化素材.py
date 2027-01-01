@@ -56,7 +56,8 @@ def main(argv=None):
     parser.add_argument("--cache", default=None, help="本地缓存根目录；默认使用仓库内资源体系/本地缓存")
     args = parser.parse_args(argv)
     try:
-        cache = Path(args.cache) if args.cache else Path(__file__).resolve().parent / "资源体系" / "本地缓存"\n        reports = initialize(Path(args.manifest), cache)
+        cache = Path(args.cache) if args.cache else Path(__file__).resolve().parent / "资源体系" / "本地缓存"
+        reports = initialize(Path(args.manifest), cache)
         print(json.dumps({"downloaded": len(reports), "resources": reports},
                          ensure_ascii=False, indent=2))
     except Exception as exc:
