@@ -59,6 +59,11 @@ class ChineseArgumentParser(argparse.ArgumentParser):
     def format_usage(self):
         return super().format_usage().replace("usage:", "用法:", 1)
 
+    def format_help(self):
+        # argparse 的完整帮助页会通过内部 formatter 生成 usage，
+        # 不一定调用 format_usage()；因此在最终帮助文本上统一本地化。
+        return super().format_help().replace("usage:", "用法:", 1)
+
 
 def build_parser():
     parser = ChineseArgumentParser(
