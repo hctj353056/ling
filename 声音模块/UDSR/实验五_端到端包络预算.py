@@ -121,6 +121,14 @@ def 自适应包络(samples, reference, budget):
     return positions[selected], values[selected]
 
 
+def 包络节点序列字节数(positions, values):
+    """只统计 u/values 两个节点数组的紧凑 JSON UTF-8 字节数。"""
+    payload = {"u": positions.tolist(), "values": values.tolist()}
+    return len(json.dumps(
+        payload, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8"))
+
+
 def 重建指标(samples, base, positions, values):
     envelope = np.interp(
         np.linspace(0.0, 1.0, len(samples)), positions, values
@@ -152,6 +160,7 @@ def run():
             "reconstruction_nrmse": 重建指标(
                 samples, base, fixed_u, fixed_v
             ),
+            "envelope_nodes_json_bytes": 包络节点序列字节数(fixed_u, fixed_v),
             "carrier_fit_seconds": fit_seconds,
         })
 
@@ -169,6 +178,7 @@ def run():
                 "reconstruction_nrmse": 重建指标(
                     samples, base, positions, values
                 ),
+                "envelope_nodes_json_bytes": 包络节点序列字节数(positions, values),
                 "envelope_fit_seconds": elapsed,
             })
 
@@ -182,7 +192,7 @@ def run():
             "载波检测复用当前生产拟合器的主频检测函数，但包络重建在实验脚本中独立执行。",
             "合成信号的载波频率已知于生成端，但拟合端未知。",
             "未覆盖真实录音、混响、削波、非平稳噪声及多声源重叠。",
-            "节点预算不是文件字节预算；尚未计量完整 JSON 序列化体积。",
+            "只统计 u/values 节点数组的 JSON 字节数，不代表完整模型体积。",
             "本实验不修改生产拟合器或 schema。",
         ],
     }
