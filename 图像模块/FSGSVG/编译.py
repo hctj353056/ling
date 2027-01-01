@@ -13,8 +13,7 @@ from pathlib import Path
 import filetype
 
 from 资源体系 import (
-    LocalResourceLocator, NetworkResourceLocator, ResourceIndex,
-    load_index, resolve_local_address,
+    ResourceIndex, ResourceResolver, load_index, resolve_local_address,
 )
 
 from .描述 import (
@@ -58,18 +57,19 @@ def _read_local_image(locator, record, max_bytes: int) -> bytes:
     return data
 
 
-def _load_image_bytes(index: ResourceIndex, record, local_locator, network_locator) -> bytes:
-    if record.address.startswith("本地:"):
-        return _read_local_image(local_locator, record, MAX_IMAGE_BYTES)
-    if record.address.startswith("网页:"):
-        return network_locator.resolve(record, expected_type="image").read_bytes()
-    raise FSGSVGResourceError(f"图像资源 {record.id} 地址方案不支持")
+def _load_image_bytes(resolver, record) -> bytes:
+    resource = resolver.resolve(record, expected_type="image")
+    with resource.open() as source:
+        data = source.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        raise FSGSVGSecurityError(f"图像资源 {record.id} 超过单文件大小上限 {MAX_IMAGE_BYTES} bytes")
+    return data
 
 
-def _image_data_uri(index: ResourceIndex, image_id: int, local_locator, network_locator):
+def _image_data_uri(index: ResourceIndex, image_id: int, resolver):
     record = index.get(image_id, expected_type="image")
     try:
-        data = _load_image_bytes(index, record, local_locator, network_locator)
+        data = _load_image_bytes(resolver, record)
     except FSGSVGError:
         raise
     except Exception as exc:
@@ -115,8 +115,7 @@ def compile_fsgsvg(
         base = Path(description_path).parent.resolve(strict=True)
         index_path = resolve_local_address(base, document.index_address)
         index = load_index(index_path)
-        local_locator = LocalResourceLocator(index)
-        network_locator = NetworkResourceLocator(index, max_bytes=MAX_IMAGE_BYTES)
+        resolver = ResourceResolver(index, max_bytes=MAX_IMAGE_BYTES)
         uri_by_id = {}
         mime_by_id = {}
         total_bytes = 0
@@ -124,7 +123,7 @@ def compile_fsgsvg(
             if image_id in uri_by_id:
                 continue
             data_uri, mime_type, byte_count = _image_data_uri(
-                index, image_id, local_locator, network_locator
+                index, image_id, resolver
             )
             total_bytes += byte_count
             if total_bytes > max_total_image_bytes:

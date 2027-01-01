@@ -88,3 +88,8 @@ python main.py 初始化素材 素材清单.json
 ```
 
 发现与下载分离：搜索结果不会自动进入素材库，也不会自动下载。许可字段缺失、许可不兼容或仅有预览文件的资源，应先审核再决定用途。下载器不抓取 HTML 页面，只接受媒体直链。
+
+
+## 统一资源访问适配层
+
+`ResourceResolver(index).resolve(id, expected_type=...)` 是媒体模块读取索引资源的统一入口。它按地址方案选择本地或 HTTP(S) 后端，并返回同一 `ResolvedResource` 接口：`open()`、`read_bytes()`、`stream_to(destination)`。`is_local` 和 `path` 仅对本地资源有效，网络资源不会伪造本地路径。`expected_type` 只校验索引记录声明的资源类型；实际解码、内容识别和渲染仍由各自媒体模块完成。

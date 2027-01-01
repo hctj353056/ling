@@ -9,8 +9,8 @@ from urllib.parse import urlsplit
 
 from 核心.读写 import read_audio
 from 资源体系 import (
-    LocalResourceLocator, NetworkResourceLocator, ResourceAddressError,
-    ResourceRecord, load_index, resolve_local_address,
+    ResourceAddressError, ResourceRecord, ResourceResolver, load_index,
+    resolve_local_address,
 )
 
 from .描述 import FSGDescription, TimelinePlan, compile_timeline, parse_fsg
@@ -41,18 +41,16 @@ def load_fsg_assets(
         ) from exc
     index_path = resolve_local_address(description_root, description.index_address)
     index = load_index(index_path)
-    local_locator = LocalResourceLocator(index)
-    network_locator = NetworkResourceLocator(index)
+    resolver = ResourceResolver(index)
     assets = {}
 
     for asset_id in dict.fromkeys(item.asset_id for item in description.items):
         record = index.get(asset_id, expected_type="audio")
-        if record.address.startswith("本地:"):
-            resource = local_locator.resolve(record, expected_type="audio")
+        resource = resolver.resolve(record, expected_type="audio")
+        if resource.is_local:
             assets[asset_id] = read_audio(resource.path)
             continue
-        if record.address.startswith("网页:"):
-            resource = network_locator.resolve(record, expected_type="audio")
+        if not resource.is_local:
             temporary_path = None
             try:
                 with tempfile.NamedTemporaryFile(
