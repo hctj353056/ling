@@ -9,11 +9,11 @@ import wave
 import unittest
 from unittest.mock import patch
 
-from 媒体引擎 import (
+from 共同构架 import (
     MediaProbeError, MediaProbeNotFoundError, MediaProbeOutputError,
     MediaProbeTimeoutError, find_executable, probe_media,
 )
-from 媒体引擎.外部工具 import (
+from 共同构架.外部工具 import (
     ExternalToolNotFoundError, ExternalToolProcessError, ExternalToolTimeoutError,
 )
 
@@ -71,8 +71,8 @@ class MediaProbeTests(unittest.TestCase):
             args=["ffprobe"], returncode=0,
             stdout=json.dumps(raw).encode("utf-8"), stderr=b"",
         )
-        return patch("媒体引擎.探测.require_executable", return_value="ffprobe"), patch(
-            "媒体引擎.探测.run_command", return_value=result
+        return patch("共同构架.探测.require_executable", return_value="ffprobe"), patch(
+            "共同构架.探测.run_command", return_value=result
         )
 
     def test_probe_parses_exact_stream_durations(self):
@@ -160,8 +160,8 @@ class MediaProbeTests(unittest.TestCase):
         self.assertEqual(info.duration_for("audio"), Fraction(5, 2))
 
     def test_invalid_json_and_stream_structure_are_rejected(self):
-        with patch("媒体引擎.探测.require_executable", return_value="ffprobe"), patch(
-            "媒体引擎.探测.run_command",
+        with patch("共同构架.探测.require_executable", return_value="ffprobe"), patch(
+            "共同构架.探测.run_command",
             return_value=subprocess.CompletedProcess(["ffprobe"], 0, b"{", b""),
         ):
             with self.assertRaises(MediaProbeOutputError):
@@ -172,20 +172,20 @@ class MediaProbeTests(unittest.TestCase):
                 probe_media(self.path)
 
     def test_missing_ffprobe_is_reported(self):
-        with patch("媒体引擎.探测.require_executable",
+        with patch("共同构架.探测.require_executable",
                    side_effect=ExternalToolNotFoundError("missing")):
             with self.assertRaises(MediaProbeNotFoundError):
                 probe_media(self.path)
 
     def test_timeout_and_process_failure_are_reported(self):
-        with patch("媒体引擎.探测.require_executable", return_value="ffprobe"), patch(
-            "媒体引擎.探测.run_command",
+        with patch("共同构架.探测.require_executable", return_value="ffprobe"), patch(
+            "共同构架.探测.run_command",
             side_effect=ExternalToolTimeoutError(("ffprobe",), 1),
         ):
             with self.assertRaises(MediaProbeTimeoutError):
                 probe_media(self.path)
-        with patch("媒体引擎.探测.require_executable", return_value="ffprobe"), patch(
-            "媒体引擎.探测.run_command",
+        with patch("共同构架.探测.require_executable", return_value="ffprobe"), patch(
+            "共同构架.探测.run_command",
             side_effect=ExternalToolProcessError(("ffprobe",), 1, b"", b"bad input"),
         ):
             with self.assertRaises(MediaProbeError):
