@@ -76,7 +76,7 @@ def decode_hybrid(payload: bytes) -> SoundElement:
         data = json.loads(metadata_bytes.decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError("元数据 JSON 无法解析") from exc
-     q = np.frombuffer(records, dtype="<u2").reshape(count, 2).astype(np.float64)
+    q = np.frombuffer(records, dtype="<u2").reshape(count, 2).astype(np.float64)
     if count < 2:
         raise ValueError("包络节点数不足")
     u = u_low + q[:, 0] / 65535.0 * (u_high - u_low)
