@@ -22,13 +22,17 @@ GLOBAL_HELP = """ling｜统一命令行入口
   声音    音频格式转换、音频探测、WAV 处理与 FSGSound 时间轴渲染
 
 说明：
-  素材                搜索 Wikimedia Commons / Freesound 开放素材\n  初始化素材          按 JSON 清单下载素材到本地缓存\n  -cn、--chinese       使用中文帮助（当前默认语言也是中文）
+  素材                搜索 Wikimedia Commons / Freesound 开放素材
+  初始化素材          按 JSON 清单下载素材到本地缓存
+  -cn、--chinese       使用中文帮助（当前默认语言也是中文）
   -帮助、--帮助、-h   显示帮助
   模块内部命令及参数由对应模块负责。
 
 示例：
   python main.py -cn 声音 -帮助
-  python main.py 素材 --source commons --type audio --query "birds"\n  python main.py 初始化素材 素材清单.json\n  python main.py 声音 analyze input.wav
+  python main.py 素材 --source commons --type audio --query "birds"
+  python main.py 初始化素材 素材清单.json
+  python main.py 声音 analyze input.wav
   python main.py 声音 convert input.wav output.flac
 """
 
