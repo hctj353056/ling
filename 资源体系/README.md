@@ -80,8 +80,11 @@ python 资源体系/发现素材.py --source commons --type audio --query "birds
 # 搜索 Freesound（先在本地设置 FREESOUND_API_KEY）
 python 资源体系/发现素材.py --source freesound --query "forest ambience" --output 声音候选.json
 
-# 将人工审核后整理的 JSON 清单下载到本地缓存
-python 初始化素材.py 素材清单.json
+# 下载首批已登记的演示素材到本地缓存
+python main.py 初始化素材 资源体系/素材库/默认素材清单.json
+
+# 也可以下载自己审核后的 JSON 清单
+python main.py 初始化素材 素材清单.json
 ```
 
 发现与下载分离：搜索结果不会自动进入素材库，也不会自动下载。许可字段缺失、许可不兼容或仅有预览文件的资源，应先审核再决定用途。下载器不抓取 HTML 页面，只接受媒体直链。
