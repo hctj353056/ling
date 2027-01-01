@@ -12,7 +12,7 @@ python /path/to/ling/main.py -cn 声音 -帮助
 python /path/to/ling/main.py 声音 analyze input.wav
 ```
 
-入口根据脚本自身位置定位仓库根目录。当前统一入口已接入声音模块；其他模块的命令入口将在各模块具备对应 CLI 后接入。
+入口根据脚本自身位置定位仓库根目录。当前统一入口已接入声音模块、开放素材搜索和素材初始化。
 
 ## 目录结构
 
