@@ -3,7 +3,7 @@
 from fractions import Fraction
 import unittest
 
-from 媒体引擎 import (
+from 共同构架 import (
     build_media_time_grid, ceil_fraction, duration_to_frame_count,
     duration_to_sample_count, fraction_gcd, frame_index_at_or_after,
     frame_pts, parse_frame_rate, parse_media_time,
