@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "resources": [
+    {
+      "name": "在此填写审核后的素材名称",
+      "type": "audio",
+      "download_url": "https://example.org/path/to/file.ogg",
+      "source_url": "https://example.org/item-page",
+      "license": "CC0-1.0",
+      "attribution": "作者名称",
+      "sha256": "可选的64位SHA-256",
+      "target": "声音/自然环境/示例.ogg"
+    }
+  ]
+}
