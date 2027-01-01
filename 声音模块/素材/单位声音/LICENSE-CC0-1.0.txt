@@ -1,0 +1,15 @@
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+This directory contains parameterized models derived from audio assets published by Kenney under CC0 1.0 Universal, as documented in the accompanying source metadata.
+
+Official license text:
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Original source pages:
+https://kenney.nl/assets/interface-sounds
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/digital-audio
+
+The model files are approximations and do not preserve the original audio sample-for-sample.
