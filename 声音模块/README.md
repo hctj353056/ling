@@ -74,12 +74,21 @@ python main.py render-fsg scene.fsg output.wav --encoding PCM_24
 `--repair-candidates` 只对孤立异常点提出候选；重新拟合后只有当对原始输入的误差确实下降才采用。瞬态输出仍是候选事件，不是鼓点/节拍分类。
 
 
-### FSGSound 统一资源索引接入
+### 启动方式与统一入口
 
-FSGSound 通过仓库根目录的 `资源体系` 包读取索引。安装声音模块依赖时会一并安装资源体系依赖；声音模块现有核心读写层也复用仓库根目录的通用媒体引擎，因此从声音模块目录运行 Python 时，需将仓库根目录加入模块搜索路径，例如 Linux/macOS：
+仓库根目录的 `main.py` 是统一命令行入口。入口会根据自身文件位置自动定位仓库根目录，不依赖当前工作目录，也不要求使用者设置 `PYTHONPATH`。
 
 ```bash
-PYTHONPATH=.. python -c 'from FSGSound import compile_fsg; print(compile_fsg(open("scene.fsg", encoding="utf-8").read(), "scene.fsg"))'
+# 查看仓库中文帮助
+python /path/to/ling/main.py -cn -帮助
+
+# 查看声音模块中文帮助
+python /path/to/ling/main.py -cn 声音 -帮助
+
+# 直接使用声音模块入口也不要求设置 PYTHONPATH
+python /path/to/ling/声音模块/main.py --help
 ```
+
+声音模块通过仓库根目录的 `资源体系` 和 `媒体引擎` 复用公共能力；模块入口会自行定位仓库根目录。模块导入路径属于工程内部实现，不应转化为使用者的额外操作要求。
 
 第一版索引表地址为相对于 `.fsg` 文件目录的 `本地:` 相对路径；索引表可引用本地或 HTTP(S) 音频资源。网络音频经安全定位器流式读取到临时文件后解码，临时文件随后清理。
