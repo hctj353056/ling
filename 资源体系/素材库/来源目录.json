@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "providers": [
+    {
+      "id": "wikimedia-commons",
+      "name": "Wikimedia Commons",
+      "media_types": ["audio", "image", "video", "font", "document"],
+      "homepage": "https://commons.wikimedia.org/",
+      "api": "https://commons.wikimedia.org/w/api.php",
+      "adapter": "资源体系/发现素材.py --source commons",
+      "authentication": "none",
+      "license_policy": "逐文件读取 LicenseShortName、LicenseUrl、Artist、Credit；没有明确许可信息时不得自动纳入可再分发素材包。",
+      "download_policy": "使用 API 返回的原始文件 URL；初始化时才下载。"
+    },
+    {
+      "id": "freesound",
+      "name": "Freesound",
+      "media_types": ["audio"],
+      "homepage": "https://freesound.org/",
+      "api": "https://freesound.org/apiv2/",
+      "adapter": "资源体系/发现素材.py --source freesound",
+      "authentication": "搜索需要 FREESOUND_API_KEY；原始文件下载需要 OAuth2；预览 URL 可用于预览用途。",
+      "license_policy": "逐条读取 license 字段；核对署名、非商业、禁止演绎等条件后再决定是否可纳入分发素材包。",
+      "download_policy": "当前适配器输出预览下载 URL，并明确标记 quality=preview；不把预览冒充原始无损文件。"
+    },
+    {
+      "id": "smithsonian-open-access",
+      "name": "Smithsonian Open Access",
+      "media_types": ["image", "document", "data", "3d"],
+      "homepage": "https://www.si.edu/openaccess",
+      "api": "https://api.si.edu/openaccess/api/v1.0/",
+      "adapter": "待接入",
+      "authentication": "API key",
+      "license_policy": "只将明确标记 CC0 的数字资产自动纳入候选；其他资产逐项人工审核。"
+    }
+  ]
+}
