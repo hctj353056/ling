@@ -2,6 +2,18 @@
 
 本仓库用于保存和开展跨领域的个人实验。各研究领域以独立模块组织，模块之间默认解耦。
 
+## 统一命令行入口
+
+从任意工作目录均可通过仓库根目录的 `main.py` 启动，不需要手动设置 `PYTHONPATH`：
+
+```bash
+python /path/to/ling/main.py -cn -帮助
+python /path/to/ling/main.py -cn 声音 -帮助
+python /path/to/ling/main.py 声音 analyze input.wav
+```
+
+入口根据脚本自身位置定位仓库根目录。当前统一入口已接入声音模块；其他模块的命令入口将在各模块具备对应 CLI 后接入。
+
 ## 目录结构
 
 ```text
