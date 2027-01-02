@@ -89,8 +89,11 @@ class FSGSoundResourceTests(unittest.TestCase):
         wav_bytes = buffer.getvalue()
 
         class Resolved:
+            is_local = False
+
             def stream_to(self, destination):
                 destination.write(wav_bytes)
+                return len(wav_bytes)
 
         class Resolver:
             def __init__(self, index):
