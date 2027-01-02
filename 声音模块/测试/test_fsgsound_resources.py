@@ -92,7 +92,7 @@ class FSGSoundResourceTests(unittest.TestCase):
             def stream_to(self, destination):
                 destination.write(wav_bytes)
 
-        class Locator:
+        class Resolver:
             def __init__(self, index):
                 self.index = index
             def resolve(self, record, expected_type=None):
@@ -106,7 +106,7 @@ class FSGSoundResourceTests(unittest.TestCase):
             observed.append(Path(path))
             return real_read_audio(path)
 
-        with patch("FSGSound.资源.NetworkResourceLocator", Locator):
+        with patch("FSGSound.资源.ResourceResolver", Resolver):
             with patch("FSGSound.资源.read_audio", side_effect=read_and_observe):
                 plan = compile_fsg(self.xml(), self.description_path)
         self.assertEqual(len(plan.events), 1)
