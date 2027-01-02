@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """FSGSVG 安全解析、资源绑定与渲染测试。"""
 import hashlib
+import io
 from pathlib import Path
 import struct
 import tempfile
@@ -105,16 +106,21 @@ class FSGSVGTests(unittest.TestCase):
             '<资源 编号="9" 类型="image" 地址="网页:https://example.com/pixel.png" 媒体类型="image/png"/>'
         ])
         png_bytes = self.png
+
         class Resolved:
-            def read_bytes(self):
-                return png_bytes
-        class Locator:
+            def open(self):
+                return io.BytesIO(png_bytes)
+
+        class Resolver:
             def __init__(self, index, **kwargs):
                 self.index = index
+
             def resolve(self, record, expected_type=None):
-                self.asserted = (record.id, expected_type)
+                if record.id != 9 or expected_type != "image":
+                    raise AssertionError("统一资源解析器收到错误的资源引用或类型")
                 return Resolved()
-        with patch("FSGSVG.编译.NetworkResourceLocator", Locator):
+
+        with patch("FSGSVG.编译.ResourceResolver", Resolver):
             compiled = compile_fsgsvg(
                 self.xml('<image 素材号="9" x="0" y="0" width="1" height="1"/>'),
                 self.description_path,
